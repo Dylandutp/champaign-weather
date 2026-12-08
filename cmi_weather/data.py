@@ -145,8 +145,9 @@ def add_fields(frame):
             frame[name] = False
     for name in ("tmpf", "dwpf", "relh", "mslp", "p01i", "drct", "sknt"):
         frame[name] = pd.to_numeric(frame[name].replace("T", "0.0001"), errors="coerce")
-    frame["temp_c"] = ((frame["tmpf"] - 32) / 1.8).where(frame["tmpf"].between(-80, 145))
-    frame["dew_c"] = ((frame["dwpf"] - 32) / 1.8).where(frame["dwpf"].between(-90, 110))
+    # IEM supplies air temperature and dew point in degrees Fahrenheit.
+    frame["temp_f"] = frame["tmpf"].where(frame["tmpf"].between(-80, 145))
+    frame["dew_f"] = frame["dwpf"].where(frame["dwpf"].between(-90, 110))
     frame["rh"] = frame["relh"].where(frame["relh"].between(0, 100))
     frame["pressure"] = frame["mslp"].where(frame["mslp"].between(870, 1090))
     precip = frame["p01i"].where(frame["p01i"].ge(0))
@@ -173,12 +174,12 @@ def hourly_reports(frame):
 
 def aggregate(frame):
     group = frame.groupby("date")
-    result = group.agg(temp_mean=("temp_c", "mean"), temp_min=("temp_c", "min"),
-                       temp_max=("temp_c", "max"), rh_mean=("rh", "mean"),
-                       dew_mean=("dew_c", "mean"), pressure_mean=("pressure", "mean"),
+    result = group.agg(temp_mean=("temp_f", "mean"), temp_min=("temp_f", "min"),
+                       temp_max=("temp_f", "max"), rh_mean=("rh", "mean"),
+                       dew_mean=("dew_f", "mean"), pressure_mean=("pressure", "mean"),
                        wind_mean=("wind", "mean"), wind_u_mean=("wind_u", "mean"),
                        wind_v_mean=("wind_v", "mean"), cloudy_fraction=("cloud", "mean"),
-                       temp_hours=("temp_c", "count"), precip_hours=("precip_mm", "count"),
+                       temp_hours=("temp_f", "count"), precip_hours=("precip_mm", "count"),
                        cloud_hours=("cloud", "count"))
     result["precip_mm"] = group["precip_mm"].sum(min_count=1)
     result["trace_hours"] = group["trace"].sum(min_count=1)
@@ -190,12 +191,12 @@ def complete_targets(routine, specials, slots, dates, as_of):
     local_start = dates.tz_localize(ZONE)
     next_start = (dates + pd.Timedelta(days=1)).tz_localize(ZONE)
     daily["expected_hours"] = ((next_start - local_start) / pd.Timedelta(hours=1)).astype(int)
-    daily["temp_hours"] = slots.groupby("date")["temp_c"].count().reindex(dates, fill_value=0)
-    valid_temp = slots.loc[slots.temp_c.notna()].copy()
+    daily["temp_hours"] = slots.groupby("date")["temp_f"].count().reindex(dates, fill_value=0)
+    valid_temp = slots.loc[slots.temp_f.notna()].copy()
     valid_temp["quarter"] = valid_temp.hour // 6
     quarter_count = valid_temp.groupby("date")["quarter"].nunique().reindex(dates, fill_value=0)
     temp_ok = (daily.temp_hours >= np.ceil(.75 * daily.expected_hours)) & (quarter_count == 4)
-    daily["temp_c"] = valid_temp.groupby("date").temp_c.mean().where(temp_ok)
+    daily["temp_f"] = valid_temp.groupby("date").temp_f.mean().where(temp_ok)
     daily["temp_reason"] = np.where(temp_ok, "ok", "insufficient_hourly_temperature")
     events = pd.concat([routine[["date", "snow", "rain", "other_precip", "wet_gauge"]],
                         specials[["date", "snow", "rain", "other_precip", "wet_gauge"]]])
@@ -216,7 +217,7 @@ def complete_targets(routine, specials, slots, dates, as_of):
         default="dry_clear")
     open_day = next_start > as_of
     daily.loc[open_day, ["temp_reason", "weather_reason"]] = "day_in_progress"
-    daily.loc[open_day, "temp_c"] = np.nan
+    daily.loc[open_day, "temp_f"] = np.nan
     daily.loc[open_day, "weather"] = ""
     daily.index.name = "target_date"
     return daily
@@ -231,14 +232,14 @@ def build_tables(routine, specials, as_of):
     full = hourly_reports(routine)
     actuals = complete_targets(routine, specials, full, dates, as_of)
     history = aggregate(full).reindex(dates)
-    history["temp_mean"] = actuals["temp_c"]
+    history["temp_mean"] = actuals["temp_f"]
     # Select eligible observations BEFORE choosing a representative for a cutoff hour.
     early = hourly_reports(routine.loc[routine.minute_of_day <= 19 * 60 + 45])
     partial = aggregate(early).reindex(dates).add_suffix("_to_cutoff")
     latest = early.groupby("date").tail(1).set_index("date")
     last_obs = latest.valid_utc.reindex(dates)
-    instant = latest[["temp_c", "rh", "dew_c", "pressure", "wind_u", "wind_v", "cloud"]].reindex(dates)
-    slots = [partial, instant.add_suffix("_latest"), instant[["temp_c", "pressure", "rh"]].diff().add_suffix("_change_1d")]
+    instant = latest[["temp_f", "rh", "dew_f", "pressure", "wind_u", "wind_v", "cloud"]].reindex(dates)
+    slots = [partial, instant.add_suffix("_latest"), instant[["temp_f", "pressure", "rh"]].diff().add_suffix("_change_1d")]
     slots.extend(history.shift(lag).add_suffix(f"_lag{lag}") for lag in range(1, 8))
     features = pd.concat(slots, axis=1)
     features["last_observation_utc"] = last_obs.dt.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -247,7 +248,7 @@ def build_tables(routine, specials, as_of):
     features = features.loc[(dates >= dates[0] + pd.Timedelta(days=7)) & (issue <= as_of)
                             & age.between(0, 4) & history["temp_mean"].shift(1).rolling(7, min_periods=1).count().ge(4)]
     features.index.name = "issue_date"
-    hourly = full.loc[full.temp_c.notna(), ["valid_utc", "date", "temp_c"]].rename(columns={"date": "target_date"})
+    hourly = full.loc[full.temp_f.notna(), ["valid_utc", "date", "temp_f"]].rename(columns={"date": "target_date"})
     hourly["valid_utc"] = hourly.valid_utc.dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     return features, actuals, hourly
 
@@ -259,7 +260,7 @@ def quality_summary(actuals):
         rows.append(dict(year=year, calendar_days=len(sub), expected_hours=int(sub.expected_hours.sum()),
                          temperature_observed_hours=int(sub.temp_hours.sum()),
                          usable_weather_hours=int(sub.weather_hours.sum()),
-                         complete_temp_days=int(sub.temp_c.notna().sum()),
+                         complete_temp_days=int(sub.temp_f.notna().sum()),
                          unknown_weather_days=int(sub.weather.isna().sum() + counts.get("", 0)),
                          **{f"{label}_days": int(counts.get(label, 0))
                             for label in ("sunny", "cloudy", "rainy", "snowy")}))
@@ -278,6 +279,14 @@ def save_table(table, path, key, recent=False, replace_since=None):
 
 def prepare(as_of=None, recent=False, cached=False):
     as_of = pd.Timestamp.now(tz="UTC") if as_of is None else pd.to_datetime(as_of, utc=True)
+    if recent:
+        # A legacy Celsius cache needs a complete replay from the original IEM observations.
+        for name, legacy in (("features", "temp_c_latest"), ("actuals", "temp_c"), ("hourly_temperature", "temp_c")):
+            path = PROCESSED / f"{name}.csv"
+            if path.exists() and legacy in pd.read_csv(path, nrows=0).columns:
+                print("Rebuilding the historical tables from raw Fahrenheit observations.")
+                recent = False
+                break
     if cached:
         paths = {kind: sorted(RAW.glob(f"[0-9][0-9][0-9][0-9]_{tag}.csv.gz"))
                  for kind, tag in ((3, "routine"), (4, "special"))}
@@ -301,7 +310,7 @@ def prepare(as_of=None, recent=False, cached=False):
         if name == "actuals":
             summarized = combined.copy()
             summarized.index = pd.to_datetime(summarized.pop(key))
-            for col in ("expected_hours", "temp_hours", "weather_hours", "temp_c"):
+            for col in ("expected_hours", "temp_hours", "weather_hours", "temp_f"):
                 summarized[col] = pd.to_numeric(summarized[col], errors="coerce")
             save_table(quality_summary(summarized), PROCESSED / "quality.csv", "year")
     hourly = hourly.loc[hourly.target_date >= start]

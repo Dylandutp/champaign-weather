@@ -1,6 +1,7 @@
 name: Refresh Champaign forecasts
 on:
   workflow_dispatch:
+  workflow_call:
   schedule:
     - cron: '15 6 * * *'
       timezone: America/Chicago

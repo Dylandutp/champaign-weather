@@ -19,14 +19,21 @@
   <main>
     <div class="title-block">
       <div><div class="eyebrow">CHAMPAIGN, ILLINOIS</div><h1>Daily weather forecast</h1></div>
-      <div class="clock"><span>Champaign local time</span><time id="local-time">—</time></div>
+      <div class="page-controls">
+        <div class="units"><label for="unit-slider">Temperature units</label><div class="slider-row">
+          <button type="button" data-unit-choice="F" aria-label="Fahrenheit" aria-pressed="true">°F</button>
+          <input type="range" id="unit-slider" min="0" max="1" step="1" value="0" aria-valuetext="Fahrenheit">
+          <button type="button" data-unit-choice="C" aria-label="Celsius" aria-pressed="false">°C</button>
+        </div></div>
+        <div class="clock"><span>Champaign local time</span><time id="local-time">—</time></div>
+      </div>
     </div>
     <div class="layout">
       <aside class="tomorrow-card" aria-labelledby="tomorrow-heading">
         <div class="top-line"><div class="eyebrow">WILLARD AIRPORT</div><span id="version" class="pill">Loading</span></div>
         <h2 id="tomorrow-heading">Tomorrow’s forecast</h2><div id="tomorrow-date" class="subtle">—</div>
         <div class="tomorrow-sky" id="tomorrow-sky" data-sky="none" aria-hidden="true"><i class="sun"></i><i class="cloud"></i><i class="rain"></i><i class="snow">✻</i></div>
-        <span class="subtle">Predicted daily mean</span><div class="large-temp"><span id="tomorrow-temp">—</span><small>°C</small></div>
+        <span class="subtle">Predicted daily mean</span><div class="large-temp"><span id="tomorrow-temp">—</span><small data-temperature-unit>°F</small></div>
         <div id="tomorrow-type" class="large-weather">—</div>
         <h3>Weather probabilities</h3>
         <div id="tomorrow-probs" class="probs"></div>
@@ -40,13 +47,13 @@
         <p id="archive-status" class="archive-status" role="status"></p>
         <div class="panels">
           <article class="measure-panel forecast-panel"><div class="panel-title"><h3>Forecast</h3><span id="selected-kind" class="tag">—</span></div>
-            <span class="caption">Predicted daily mean</span><div class="temp"><span id="selected-temp">—</span><small>°C</small></div>
+            <span class="caption">Predicted daily mean</span><div class="temp"><span id="selected-temp">—</span><small data-temperature-unit>°F</small></div>
             <div class="wx" id="selected-weather">—</div>
             <div id="selected-probs" class="probs"></div>
             <dl class="facts"><div><dt>Forecast issue time</dt><dd id="selected-issued">—</dd></div><div><dt>Published</dt><dd id="selected-published">—</dd></div><div><dt>Observation cutoff</dt><dd id="selected-cutoff">—</dd></div><div><dt>Last observation</dt><dd id="selected-last-ob">—</dd></div><div><dt>Model version</dt><dd id="selected-model">—</dd></div></dl>
           </article>
           <article class="measure-panel actual-panel"><div class="panel-title"><h3>Observed</h3><span id="obs-tag" class="tag">—</span></div>
-            <span class="caption">Observed daily mean</span><div class="temp"><span id="actual-temp">—</span><small>°C</small></div>
+            <span class="caption">Observed daily mean</span><div class="temp"><span id="actual-temp">—</span><small data-temperature-unit>°F</small></div>
             <div class="wx" id="actual-weather">—</div>
             <div class="coverage"><div><span>Temperature coverage</span><b id="coverage-value">—</b></div><span class="track"><i id="coverage-bar"></i></span></div>
             <dl class="facts obs-facts"><div><dt>Hours observed</dt><dd id="actual-hours">—</dd></div><div><dt>Station</dt><dd>CMI · Willard Airport</dd></div></dl>
@@ -54,7 +61,7 @@
           </article>
         </div>
         <div class="result-strip"><div><span>Temperature error <small>forecast − observed</small></span><strong id="delta">—</strong></div><div><span>Weather classification</span><strong id="match">—</strong></div></div>
-        {% if figures %}<details class="figures"><summary>Model evaluation <span>{{ figures|length }} charts</span></summary><div>{% for figure,title in figures %}<a href="./figures/{{ figure|urlencode }}" target="_blank" rel="noopener"><img src="./figures/{{ figure|urlencode }}" alt="{{ title }}" loading="lazy"><small>{{ title }}</small></a>{% endfor %}</div></details>{% endif %}
+        {% if figures %}<details class="figures"><summary>Model evaluation <span>{{ figures|length }} charts</span></summary><div>{% for figure,title,celsius in figures %}<a href="./figures/{{ figure|urlencode }}"{% if celsius %} data-figure-f="./figures/{{ figure|urlencode }}" data-figure-c="./figures/{{ celsius|urlencode }}"{% endif %} target="_blank" rel="noopener"><img src="./figures/{{ figure|urlencode }}" alt="{{ title }}" loading="lazy"><small>{{ title }}</small></a>{% endfor %}</div></details>{% endif %}
       </section>
     </div>
     <noscript>Enable JavaScript to view forecasts and explore the daily archive.</noscript>

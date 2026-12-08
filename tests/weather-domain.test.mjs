@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {availableForecast,dailyHours,localNow,shiftDay,results} from "../static/weather-domain.mjs";
+import {availableForecast,dailyHours,displayTemperature,localNow,shiftDay,results} from "../static/weather-domain.mjs";
 
 const preliminary={lead_days:2,kind:"live",issue_time:"2026-12-08T02:00:00Z",published_at:"2026-12-08T02:06:00Z"};
 const official={lead_days:1,kind:"live",issue_time:"2026-12-09T02:00:00Z",published_at:"2026-12-09T02:09:00Z"};
@@ -21,6 +21,15 @@ test("preliminary survives a delayed official release; no stale forecast after m
 test("calendar compares the previous evening's lead-one forecast and preserves partial truth",()=>{
   assert.equal(availableForecast(record,new Date("2026-12-09T01:59:00Z")),null);
   assert.equal(availableForecast(record,new Date("2026-12-10T12:00:00Z")),official);
-  assert.deepEqual(results({temperature_c:1.5,weather:"rainy"},{temp_c:0,weather:null}),{diff:1.5,matched:null});
-  assert.deepEqual(results({temperature_c:1.5,weather:"rainy"},{temp_c:null,weather:"snowy"}),{diff:null,matched:false});
+  assert.deepEqual(results({temperature_f:41,weather:"rainy"},{temp_f:32,weather:null}),{diff:9,matched:null});
+  assert.deepEqual(results({temperature_f:41,weather:"rainy"},{temp_f:null,weather:"snowy"}),{diff:null,matched:false});
+});
+test("unit switching uses the freezing-point offset only for absolute temperatures",()=>{
+  assert.equal(displayTemperature(32,"F"),"32.0");
+  assert.equal(displayTemperature(32,"C"),"0.0");
+  assert.equal(displayTemperature(0,"C"),"-17.8");
+  assert.equal(displayTemperature(-40,"C"),"-40.0");
+  assert.equal(displayTemperature(9,"C",true),"+5.0 °C");
+  assert.equal(displayTemperature(-9,"F",true),"-9.0 °F");
+  assert.equal(displayTemperature(null,"C"),"—");
 });

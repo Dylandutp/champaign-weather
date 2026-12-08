@@ -1,9 +1,34 @@
-import {availableForecast,dailyHours,displayDate,displayTime,localNow,numeric,results,shiftDay,weatherNames} from "./weather-domain.mjs";
+import {availableForecast,dailyHours,displayDate,displayTemperature,displayTime,localNow,numeric,results,shiftDay,weatherNames} from "./weather-domain.mjs";
 
 const get=id=>document.getElementById(id);
 const put=(id,value)=>{get(id).textContent=value;};
 const picker=get("pick-date");
-const temp=value=>numeric(value)?value.toFixed(1):"—";
+const slider=get("unit-slider");
+const temperatures=new Map();
+let unit="F";
+try { if (localStorage.getItem("cmi-temperature-unit")==="C") unit="C"; } catch {}
+
+function showTemperature(id, value) {
+  temperatures.set(id,value);
+  put(id,displayTemperature(value,unit,id==="delta"));
+}
+
+function setUnit(next) {
+  unit=next;
+  slider.value=unit==="F"?"0":"1";
+  slider.setAttribute("aria-valuetext",unit==="F"?"Fahrenheit":"Celsius");
+  for (const label of document.querySelectorAll("[data-temperature-unit]")) label.textContent="°"+unit;
+  for (const button of document.querySelectorAll("[data-unit-choice]")) {
+    button.setAttribute("aria-pressed",String(button.dataset.unitChoice===unit));
+  }
+  for (const [id,value] of temperatures) put(id,displayTemperature(value,unit,id==="delta"));
+  for (const link of document.querySelectorAll("[data-figure-f]")) {
+    const url=unit==="C"?link.dataset.figureC:link.dataset.figureF;
+    link.setAttribute("href",url);
+    link.querySelector("img").setAttribute("src",url);
+  }
+  try { localStorage.setItem("cmi-temperature-unit",unit); } catch {}
+}
 const weather=value=>weatherNames[value]??"—";
 const monthCache=new Map();
 let manifest=null, requestSequence=0, refreshBusy=false;
@@ -36,7 +61,7 @@ function drawTomorrow(now,loadError=false) {
   const f=availableForecast(record,now,true);
   put("tomorrow-date",displayDate(target));
   put("version",f?(f.lead_days===1?"Next-day forecast":"Two-day outlook"):"Awaiting forecast");
-  put("tomorrow-temp",temp(f?.temperature_c));
+  showTemperature("tomorrow-temp",f?.temperature_f);
   put("tomorrow-type",f?weather(f.weather):"Forecast unavailable");
   get("tomorrow-sky").dataset.sky=f?.weather??"none";
   paintProbabilities("tomorrow-probs",f?.probabilities);
@@ -72,10 +97,10 @@ function drawSelection(record,now,message="") {
   const pending=day>=localNow(now).date;
   const f=availableForecast(record,now);
   const a=pending?null:record?.actual;
-  const hasT=numeric(a?.temp_c),hasW=Object.hasOwn(weatherNames,a?.weather);
+  const hasT=numeric(a?.temp_f),hasW=Object.hasOwn(weatherNames,a?.weather);
   put("archive-status",message || (!f && day ? (pending?"The next-day forecast for this date has not arrived.":"No next-day forecast is available for this date."):""));
   put("selected-kind",f?(f.kind==="backtest"?"Historical backtest":"Next-day forecast"):"Awaiting forecast");
-  put("selected-temp",temp(f?.temperature_c));
+  showTemperature("selected-temp",f?.temperature_f);
   put("selected-weather",weather(f?.weather));
   paintProbabilities("selected-probs",f?.probabilities);
   put("selected-issued",displayTime(f?.issue_time));
@@ -83,7 +108,7 @@ function drawSelection(record,now,message="") {
   put("selected-cutoff",displayTime(f?.observation_cutoff));
   put("selected-last-ob",displayTime(f?.last_observation_utc));
   put("selected-model",f?.model_version??"—");
-  put("actual-temp",temp(a?.temp_c));
+  showTemperature("actual-temp",a?.temp_f);
   put("actual-weather",weather(a?.weather));
   put("actual-hours",numeric(a?.hours)?a.hours+(a.hours===1?" hour":" hours"):"—");
   const coverage=day && numeric(a?.hours)?a.hours/(a.expected_hours||dailyHours(day)):null;
@@ -99,8 +124,7 @@ function drawSelection(record,now,message="") {
   }
   put("actual-status",notes.join(" · "));
   const {diff,matched}=results(f,a);
-  const rounded=diff===null?null:Number(diff.toFixed(1));
-  put("delta",rounded===null?"—":(rounded>0?"+":"")+rounded.toFixed(1)+" °C");
+  showTemperature("delta",diff);
   put("match",matched===null?"—":matched?"Match":"Miss");
 }
 
@@ -177,6 +201,11 @@ async function refresh() {
     refreshBusy=false;
   }
 }
+slider.addEventListener("input",()=>setUnit(slider.value==="0"?"F":"C"));
+for (const button of document.querySelectorAll("[data-unit-choice]")) {
+  button.addEventListener("click",()=>setUnit(button.dataset.unitChoice));
+}
+setUnit(unit);
 picker.addEventListener("change",()=>showSelection());
 for (const [id,step] of [["prev-date",-1],["next-date",1]]) {
   get(id).addEventListener("click",()=>{

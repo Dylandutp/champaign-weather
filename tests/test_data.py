@@ -19,6 +19,18 @@ def observations(start, end):
 
 
 class ObservationsTests(unittest.TestCase):
+    def test_native_fahrenheit_preserved_in_features_labels_and_hourly_archive(self):
+        raw = observations("2025-03-01", "2025-03-11")
+        raw["tmpf"], raw["dwpf"] = "41.36", "33.26"
+        as_of = pd.Timestamp("2025-03-11", tz=ZONE).tz_convert("UTC")
+        features, actuals, hourly = build_tables(raw, raw.iloc[:0], as_of)
+        for key in ("temp_f_latest", "temp_mean_to_cutoff", "temp_mean_lag1"):
+            self.assertAlmostEqual(features.loc["2025-03-09", key], 41.36)
+        for key in ("dew_f_latest", "dew_mean_to_cutoff", "dew_mean_lag1"):
+            self.assertAlmostEqual(features.loc["2025-03-09", key], 33.26)
+        self.assertAlmostEqual(actuals.loc["2025-03-09", "temp_f"], 41.36)
+        self.assertTrue(hourly.temp_f.eq(41.36).all())
+
     def test_observed_weather_not_remarks_vicinity_or_blowing_snow(self):
         self.assertEqual(weather_evidence("M", "KCMI 012253Z VCSH BLSN CLR RMK AO2 RAB15"),
                          (False, False, False, True))
@@ -41,7 +53,7 @@ class ObservationsTests(unittest.TestCase):
                 day = targets.loc[target]
                 self.assertEqual(day.expected_hours, expected)
                 self.assertEqual(day.temp_hours, expected)
-                self.assertAlmostEqual(day.temp_c, 10.0)
+                self.assertAlmostEqual(day.temp_f, 50.0)
                 self.assertEqual(day.weather, "cloudy")
                 self.assertEqual(targets.iloc[-1].temp_reason, "day_in_progress")
 
@@ -57,7 +69,7 @@ class ObservationsTests(unittest.TestCase):
         special["p01i"] = "0.5"
         changed, targets, _ = build_tables(raw, special, as_of)
         pd.testing.assert_series_equal(changed.loc[issue], features.loc[issue])
-        self.assertAlmostEqual(targets.loc[issue, "temp_c"], (19 * 10 + 5 * 30) / 24)
+        self.assertAlmostEqual(targets.loc[issue, "temp_f"], (19 * 50 + 5 * 86) / 24)
         self.assertEqual(targets.loc[issue, "weather"], "snowy")
         self.assertEqual(changed.loc[issue, "precip_mm_to_cutoff"], 0)
 
@@ -72,7 +84,7 @@ class ObservationsTests(unittest.TestCase):
         as_of = pd.Timestamp("2025-05-12", tz=ZONE).tz_convert("UTC")
         features, targets, _ = build_tables(raw, raw.iloc[:0], as_of)
         self.assertEqual(targets.loc["2025-05-09", "weather_reason"], "unresolved_precipitation")
-        self.assertEqual(targets.loc["2025-05-09", "temp_c"], 10)
+        self.assertEqual(targets.loc["2025-05-09", "temp_f"], 50)
         self.assertEqual(features.loc["2025-05-10", "trace_hours_lag1"], 1)
         self.assertEqual(features.loc["2025-05-10", "precip_mm_lag1"], 0)
 
@@ -84,7 +96,7 @@ class ObservationsTests(unittest.TestCase):
         _, targets, _ = build_tables(raw, raw.iloc[:0], as_of)
         day = targets.loc["2025-06-10"]
         self.assertEqual(day.temp_hours, 18)
-        self.assertTrue(pd.isna(day.temp_c))
+        self.assertTrue(pd.isna(day.temp_f))
         self.assertEqual(day.weather, "sunny")
 
 

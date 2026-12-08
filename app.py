@@ -15,6 +15,10 @@ FIGURE_LABELS = {
     "weather_confusion_matrix.png": "Confusion matrix for sunny, cloudy, rainy and snowy days",
     "weather_class_scores.png": "Precision, recall and F1 by weather category",
 }
+CELSIUS_FIGURES = {
+    "temperature_timeseries.png": "temperature_timeseries_c.png",
+    "temperature_mae.png": "temperature_mae_c.png",
+}
 
 
 def configured_path(name, default):
@@ -34,7 +38,7 @@ def create_app(*, data_dir=None, figures_dir=None):
     def home():
         return render_template(
             "index.html",
-            figures=[(name, title) for name, title in FIGURE_LABELS.items()
+            figures=[(name, title, CELSIUS_FIGURES.get(name)) for name, title in FIGURE_LABELS.items()
                      if (app.config["FIGURES"] / name).is_file()],
         )
 
@@ -63,6 +67,9 @@ def export_site(app, target):
         if not isinstance(records.get("days"), dict):
             raise ValueError(f"{source.name} is missing its days dictionary")
 
+    for primary, alternate in CELSIUS_FIGURES.items():
+        if (app.config["FIGURES"] / primary).is_file() and not (app.config["FIGURES"] / alternate).is_file():
+            raise FileNotFoundError(app.config["FIGURES"] / alternate)
     for subdir in ("static", "data", "figures"):
         (target / subdir).mkdir(parents=True, exist_ok=True)
     for source in Path(app.static_folder).iterdir():

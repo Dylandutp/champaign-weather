@@ -37,6 +37,12 @@ export function displayTime(value) {
   return date && Number.isFinite(date.getTime()) ? timeDisplay.format(date) : "—";
 }
 export function numeric(value) { return typeof value==="number" && Number.isFinite(value); }
+export function displayTemperature(fahrenheit, unit, difference=false) {
+  if (!numeric(fahrenheit)) return "—";
+  const value=unit==="C" ? (fahrenheit-(difference?0:32))*5/9 : fahrenheit;
+  const rounded=Number(value.toFixed(1));
+  return (difference && rounded>0?"+":"")+rounded.toFixed(1)+(difference?" °"+unit:"");
+}
 export function availableForecast(record, instant, tomorrow=false) {
   if (!record) return null;
   const {date,hour}=localNow(instant);
@@ -58,8 +64,8 @@ export function availableForecast(record, instant, tomorrow=false) {
 }
 
 export function results(forecast,actual) {
-  const diff=numeric(forecast?.temperature_c) && numeric(actual?.temp_c)
-    ? forecast.temperature_c-actual.temp_c : null;
+  const diff=numeric(forecast?.temperature_f) && numeric(actual?.temp_f)
+    ? forecast.temperature_f-actual.temp_f : null;
   const matched=Object.hasOwn(weatherNames, forecast?.weather) && Object.hasOwn(weatherNames, actual?.weather)
     ? forecast.weather===actual.weather : null;
   return {diff,matched};

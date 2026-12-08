@@ -1,0 +1,51 @@
+name: Release pinned model
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/model.json']
+
+concurrency:
+  group: publish-pinned-model
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the reviewed model pin
+        id: pin
+        run: |
+          revision=$(jq -er .assets_commit .github/model.json)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Load the reviewed release artifacts
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pin.outputs.revision }}
+          path: assets
+          persist-credentials: false
+      - name: Verify the files and publish the immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -r '[.sha256+"  assets/bundle.joblib", .metadata_sha256+"  assets/metadata.json", .evaluation_sha256+"  assets/evaluation.zip"][]' .github/model.json | sha256sum -c -
+          tag=$(jq -er .tag .github/model.json)
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" assets/bundle.joblib assets/metadata.json assets/evaluation.zip --target "$GITHUB_SHA" --title "$tag" --notes 'Frozen Fahrenheit-native CMI forecast models, held-out evaluation and figures.'
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/release.json"
+          for file in bundle.joblib metadata.json evaluation.zip; do
+            expected=$(sha256sum "assets/$file" | cut -d ' ' -f1)
+            jq -e --arg name "$file" --arg hash "sha256:$expected" '.assets | any(.name == $name and .digest == $hash)' "$RUNNER_TEMP/release.json"
+          done
+  publish-site:
+    needs: release
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

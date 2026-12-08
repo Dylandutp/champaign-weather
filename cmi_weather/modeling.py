@@ -29,7 +29,7 @@ VALIDATION_YEARS = (2023, 2024, 2025)
 HOLDOUT_START = "2026-01-01"
 HOLDOUT_END = "2026-11-29"
 KEY_FIELDS = {"issue_date", "last_observation_utc"}
-TARGETS = {"temperature": "temp_c", "weather": "weather"}
+TARGETS = {"temperature": "temp_f", "weather": "weather"}
 SEED = 441
 
 
@@ -58,6 +58,8 @@ def check_dates(frame: pd.DataFrame, key: str) -> pd.DataFrame:
 def load_tables(directory: Path = PROCESSED):
     features = check_dates(pd.read_csv(directory / "features.csv"), "issue_date")
     actuals = check_dates(pd.read_csv(directory / "actuals.csv"), "target_date")
+    if not {"temp_f_latest", "dew_f_latest"}.issubset(features) or "temp_f" not in actuals:
+        raise ValueError("Rebuild the processed observation tables with native Fahrenheit temperatures.")
     invalid = set(actuals["weather"].dropna()).difference(WEATHER)
     if invalid:
         raise ValueError(f"Unrecognized weather labels: {sorted(invalid)}")
@@ -123,16 +125,16 @@ def fit_model(pipe, x, y, task):
 
 def fit_bundle(features, actuals):
     bundle = {"version": "", "station": "CMI", "timezone": "America/Chicago",
-              "sklearn_version": sklearn.__version__, "models": {}, "metadata": {}}
+              "temperature_unit": "F", "sklearn_version": sklearn.__version__, "models": {}, "metadata": {}}
     scores, validation_predictions = [], []
-    digest = hashlib.sha256(Path(__file__).read_bytes())
+    digest = hashlib.sha256(Path(__file__).read_text(encoding="utf-8").encode("utf-8"))
     digest.update(sklearn.__version__.encode())
     for lead in (1, 2):
         data = horizon_frame(features, lead).merge(actuals, on="target_date", how="left", validate="one_to_one")
         cols = sorted(set(features.columns) - KEY_FIELDS) + ["target_season_sin", "target_season_cos"]
         X = feature_matrix(data, cols)
         development = eligible_training_mask(data, HOLDOUT_START, lead)
-        snapshot = data.loc[development, ["issue_date", "target_date", *cols, "temp_c", "weather"]]
+        snapshot = data.loc[development, ["issue_date", "target_date", *cols, "temp_f", "weather"]]
         digest.update(pd.util.hash_pandas_object(snapshot, index=False).values.tobytes())
         bundle["models"][lead], bundle["metadata"][lead] = {}, {}
         for task, target_name in TARGETS.items():
@@ -153,13 +155,13 @@ def fit_bundle(features, actuals):
                     value = (mean_absolute_error(true, pred) if task == "temperature" else
                              f1_score(true, pred, labels=WEATHER, average="macro", zero_division=0))
                     task_rows.append(dict(lead_days=lead, task=task, candidate=name, validation_year=year,
-                                          metric="MAE_C" if task == "temperature" else "macro_F1",
+                                          metric="MAE_F" if task == "temperature" else "macro_F1",
                                           score=float(value), train_n=int(train.sum()), valid_n=int(valid.sum()),
                                           last_train_target=data.loc[train, "target_date"].max(),
                                           last_valid_target=data.loc[valid, "target_date"].max()))
                     if task == "temperature":
-                        records = data.loc[valid, ["issue_date", "target_date", "temp_c", "temp_mean_lag1"]].copy()
-                        records["prediction_c"], records["candidate"] = pred, name
+                        records = data.loc[valid, ["issue_date", "target_date", "temp_f", "temp_mean_lag1"]].copy()
+                        records["prediction_f"], records["candidate"] = pred, name
                         fold_predictions.append(records)
             means = pd.DataFrame(task_rows).groupby("candidate", sort=False).score.mean()
             winner = means.idxmin() if task == "temperature" else means.idxmax()
@@ -179,7 +181,7 @@ def fit_bundle(features, actuals):
             if task == "weather":
                 summary["majority"] = data.loc[train, target_name].value_counts().idxmax()
             bundle["metadata"][lead][task] = summary
-    bundle["version"] = "cmi-" + digest.hexdigest()[:16]
+    bundle["version"] = "cmi-f-" + digest.hexdigest()[:16]
     return bundle, pd.DataFrame(scores), pd.concat(validation_predictions, ignore_index=True)
 
 
@@ -203,6 +205,8 @@ def train():
 def load_bundle(path: Path = BUNDLE):
     # Only load a local, trusted training artifact or the pinned project release.
     bundle = joblib.load(path)
+    if bundle.get("temperature_unit") != "F":
+        raise ValueError("Load a native Fahrenheit model bundle or retrain with train.py.")
     if bundle["sklearn_version"] != sklearn.__version__:
         raise ValueError(f"Model requires scikit-learn {bundle['sklearn_version']}; "
                          f"this runtime has {sklearn.__version__}.")
@@ -210,6 +214,8 @@ def load_bundle(path: Path = BUNDLE):
 
 
 def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int) -> pd.DataFrame:
+    if bundle.get("temperature_unit") != "F":
+        raise ValueError("Forecasts require a native Fahrenheit model bundle.")
     data = horizon_frame(features_dataframe, lead_days)
     meta = bundle["metadata"][lead_days]
     trained_through = max(meta[t]["train_last_target"] for t in TARGETS)
@@ -220,14 +226,14 @@ def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int) -> pd.Dat
     result = data[["issue_date", "target_date", "last_observation_utc"]].copy()
     result["lead_days"], result["model_version"] = lead_days, bundle["version"]
     if data.empty:
-        for col in ["temp_c", "weather", *[f"p_{x}" for x in WEATHER]]:
+        for col in ["temp_f", "weather", *[f"p_{x}" for x in WEATHER]]:
             result[col] = pd.Series(dtype="object" if col == "weather" else "float64")
         return result
-    result["temp_c"] = models["temperature"].predict(X)
+    result["temp_f"] = models["temperature"].predict(X)
     probability = pd.DataFrame(models["weather"].predict_proba(X), columns=models["weather"].classes_)
     result["weather"] = probability.idxmax(axis=1)
     for category in WEATHER:
         result[f"p_{category}"] = probability[category]
-    if not np.isfinite(result["temp_c"]).all() or not np.allclose(probability.sum(axis=1), 1):
+    if not np.isfinite(result["temp_f"]).all() or not np.allclose(probability.sum(axis=1), 1):
         raise ValueError("Invalid numeric forecast.")
     return result

@@ -16,12 +16,12 @@ from .modeling import (HOLDOUT_END, HOLDOUT_START, OUTPUT, PROCESSED, ROOT, WEAT
 
 def persistence(issues, actuals):
     """Most recent valid completed local-day mean as of 20:00 on each issue day."""
-    known = actuals.dropna(subset=["temp_c"]).sort_values("target_date")
+    known = actuals.dropna(subset=["temp_f"]).sort_values("target_date")
     dates = known.target_date.to_numpy(dtype=str)
     positions = np.searchsorted(dates, np.asarray(issues, dtype=str), side="left") - 1
     values = np.full(len(positions), np.nan)
     good = positions >= 0
-    values[good] = known.temp_c.to_numpy(dtype=float)[positions[good]]
+    values[good] = known.temp_f.to_numpy(dtype=float)[positions[good]]
     return values
 
 
@@ -34,18 +34,18 @@ def holdout_predictions(bundle, features, actuals, lead):
     frame = frame.merge(preds, on=["issue_date", "target_date"], how="left", validate="one_to_one")
     frame["lead_days"] = lead
     frame["model_version"] = bundle["version"]
-    truth = actuals.rename(columns={"temp_c": "actual_temp_c", "weather": "actual_weather"})
+    truth = actuals.rename(columns={"temp_f": "actual_temp_f", "weather": "actual_weather"})
     frame = frame.merge(truth, on="target_date", how="left", validate="one_to_one")
-    frame["persistence_temp_c"] = persistence(frame.issue_date, actuals)
+    frame["persistence_temp_f"] = persistence(frame.issue_date, actuals)
     return frame
 
 
 def attach_nws(frame: pd.DataFrame, path: Path) -> pd.DataFrame:
     """Use only quantifiable, same-hour, as-issued references; input is extracted at CMI."""
     if not path.is_file():
-        return frame.assign(nws_temp_c=np.nan, nws_issue_time=None)
+        return frame.assign(nws_temp_f=np.nan, nws_issue_time=None)
     nws = pd.read_csv(path)
-    required = ["target_date", "nws_temp_c", "issue_time", "valid_hours"]
+    required = ["target_date", "nws_temp_f", "issue_time", "valid_hours"]
     if not set(required).issubset(nws.columns):
         raise ValueError(f"NWS file requires {required}")
     rows = frame[["target_date", "issue_date", "temp_hours"]].merge(
@@ -54,32 +54,32 @@ def attach_nws(frame: pd.DataFrame, path: Path) -> pd.DataFrame:
     issued = pd.to_datetime(rows.issue_time, utc=True, errors="coerce")
     cutoff = pd.to_datetime(rows.issue_date + " 20:00").dt.tz_localize("America/Chicago")
     same_hours = rows.valid_hours.eq(rows.temp_hours) & rows.valid_hours.gt(0)
-    eligible = rows.loc[has_zone & issued.le(cutoff) & same_hours & np.isfinite(rows.nws_temp_c)].copy()
+    eligible = rows.loc[has_zone & issued.le(cutoff) & same_hours & np.isfinite(rows.nws_temp_f)].copy()
     eligible["nws_issue_time"] = issued.loc[eligible.index]
     eligible = eligible.sort_values("nws_issue_time").drop_duplicates("target_date", keep="last")
-    return frame.merge(eligible[["target_date", "nws_temp_c", "nws_issue_time"]],
+    return frame.merge(eligible[["target_date", "nws_temp_f", "nws_issue_time"]],
                        on="target_date", how="left", validate="one_to_one")
 
 
 def temperature_metrics(frame, prediction):
-    pairs = frame[["actual_temp_c", prediction]].dropna()
+    pairs = frame[["actual_temp_f", prediction]].dropna()
     if pairs.empty:
-        return {"n": 0, "mae_c": None, "rmse_c": None}
+        return {"n": 0, "mae_f": None, "rmse_f": None}
     return {"n": len(pairs),
-            "mae_c": float(mean_absolute_error(pairs.actual_temp_c, pairs[prediction])),
-            "rmse_c": float(np.sqrt(mean_squared_error(pairs.actual_temp_c, pairs[prediction])))}
+            "mae_f": float(mean_absolute_error(pairs.actual_temp_f, pairs[prediction])),
+            "rmse_f": float(np.sqrt(mean_squared_error(pairs.actual_temp_f, pairs[prediction])))}
 
 
 def reference_scores(frame):
-    paired = frame.dropna(subset=["actual_temp_c", "temp_c", "persistence_temp_c"])
-    nws_paired = paired.dropna(subset=["nws_temp_c"])
+    paired = frame.dropna(subset=["actual_temp_f", "temp_f", "persistence_temp_f"])
+    nws_paired = paired.dropna(subset=["nws_temp_f"])
     return {
         "all_model_vs_persistence_days": {
-            "model": temperature_metrics(paired, "temp_c"),
-            "persistence": temperature_metrics(paired, "persistence_temp_c")},
+            "model": temperature_metrics(paired, "temp_f"),
+            "persistence": temperature_metrics(paired, "persistence_temp_f")},
         "all_three_on_identical_days_and_hours": {
             name: temperature_metrics(nws_paired, col) for name, col in
-            [("model", "temp_c"), ("persistence", "persistence_temp_c"), ("NWS", "nws_temp_c")]},
+            [("model", "temp_f"), ("persistence", "persistence_temp_f"), ("NWS", "nws_temp_f")]},
         "nws_paired_days": len(nws_paired),
         "evaluated_days_without_nws_pair": len(paired) - len(nws_paired),
     }
@@ -105,7 +105,16 @@ def weather_metrics(frame, majority):
     }
 
 
-def save_figures(primary, scores, refs, target_c, directory):
+def chart_temperature(fahrenheit, unit, *, difference=False):
+    """Convert native °F for plotting; subtraction of 32 applies only to absolute temperatures."""
+    if unit == "F":
+        return fahrenheit
+    if unit != "C":
+        raise ValueError(f"Unsupported display unit: {unit}")
+    return (fahrenheit if difference else fahrenheit - 32) * 5 / 9
+
+
+def save_figures(primary, scores, refs, target_f, directory):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.dates as mdates
@@ -122,33 +131,38 @@ def save_figures(primary, scores, refs, target_c, directory):
         plt.close(fig)
 
     actual_color, model_color, reference_color = "#263746", "#117e8b", "#c16b34"
-    fig, ax = plt.subplots(figsize=(9, 3.7))
     dates = pd.to_datetime(primary.target_date)
-    ax.plot(dates, primary.actual_temp_c, color=actual_color, linewidth=1.0, alpha=.8, label="Observed")
-    ax.plot(dates, primary.temp_c, color=model_color, linewidth=1.1, label="Forecast")
-    ax.set(title="CMI next-day mean temperature, 2026 holdout", ylabel="Daily mean (°C)")
-    ax.xaxis.set_major_locator(mdates.MonthLocator())
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
-    ax.legend(frameon=False, ncol=2)
-    ax.grid(axis="y", alpha=.18)
-    finish(fig, "temperature_timeseries.png")
-
-    fig, ax = plt.subplots(figsize=(7.7, 3.8))
     grouped = refs["all_three_on_identical_days_and_hours"]
-    values = [grouped[key]["mae_c"] for key in ["model", "persistence", "NWS"]]
+    errors_f = [grouped[key]["mae_f"] for key in ["model", "persistence", "NWS"]]
     paired = refs["nws_paired_days"]
     if not paired:
         base = refs["all_model_vs_persistence_days"]
-        values = [base["model"]["mae_c"], base["persistence"]["mae_c"], None]
-    bars = ax.bar(["Selected model", "Persistence", "NWS (NDFD)"],
-                  [v if v is not None else 0 for v in values], color=[model_color, actual_color, reference_color])
-    ax.bar_label(bars, labels=[f"{v:.2f}" if v is not None else "No matched data" for v in values], padding=4)
-    ax.axhline(target_c, color="#7c5065", linestyle="--", label=f"Project goal: {target_c:g} °C")
-    ax.set_ylim(0, max(target_c, *[v for v in values if v is not None]) * 1.25)
+        errors_f = [base["model"]["mae_f"], base["persistence"]["mae_f"], None]
     n = paired or refs["all_model_vs_persistence_days"]["model"]["n"]
-    ax.set(title=f"Next-day mean absolute error on {n} paired days", ylabel="MAE (°C), lower is better")
-    ax.legend(frameon=False)
-    finish(fig, "temperature_mae.png")
+    for unit, suffix in [("F", ""), ("C", "_c")]:
+        fig, ax = plt.subplots(figsize=(9, 3.7))
+        ax.plot(dates, chart_temperature(primary.actual_temp_f, unit),
+                color=actual_color, linewidth=1.0, alpha=.8, label="Observed")
+        ax.plot(dates, chart_temperature(primary.temp_f, unit),
+                color=model_color, linewidth=1.1, label="Forecast")
+        ax.set(title="CMI next-day mean temperature, 2026 holdout", ylabel=f"Daily mean (°{unit})")
+        ax.xaxis.set_major_locator(mdates.MonthLocator())
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+        ax.legend(frameon=False, ncol=2)
+        ax.grid(axis="y", alpha=.18)
+        finish(fig, f"temperature_timeseries{suffix}.png")
+
+        fig, ax = plt.subplots(figsize=(7.7, 3.8))
+        values = [chart_temperature(v, unit, difference=True) if v is not None else None for v in errors_f]
+        target = chart_temperature(target_f, unit, difference=True)
+        bars = ax.bar(["Selected model", "Persistence", "NWS (NDFD)"],
+                      [v if v is not None else 0 for v in values], color=[model_color, actual_color, reference_color])
+        ax.bar_label(bars, labels=[f"{v:.2f}" if v is not None else "No matched data" for v in values], padding=4)
+        ax.axhline(target, color="#7c5065", linestyle="--", label=f"Project goal: {target:g} °{unit}")
+        ax.set_ylim(0, max([target] + [v for v in values if v is not None]) * 1.25)
+        ax.set(title=f"Next-day mean absolute error on {n} paired days", ylabel=f"MAE (°{unit}), lower is better")
+        ax.legend(frameon=False)
+        finish(fig, f"temperature_mae{suffix}.png")
 
     matrix = np.asarray(scores["confusion_matrix"])
     fig, ax = plt.subplots(figsize=(5.4, 4.2))
@@ -184,7 +198,7 @@ def read_targets():
         import tomli as tomllib
     with (ROOT / "config.toml").open("rb") as handle:
         settings = tomllib.load(handle)["evaluation"]
-    temp = float(settings["temperature_mae_target_c"])
+    temp = float(settings["temperature_mae_target_f"])
     weather = float(settings["weather_macro_f1_target"])
     if not np.isfinite(temp) or temp <= 0 or not (0 <= weather <= 1):
         raise ValueError("Expected a positive MAE goal and an F1 goal between zero and one.")
@@ -194,15 +208,15 @@ def read_targets():
 def evaluate():
     features, actuals = load_tables()
     bundle = load_bundle()
-    target_c, target_f1 = read_targets()
+    target_f, target_f1 = read_targets()
     nws_path = PROCESSED / "nws_daily.csv"
     report = {"model_version": bundle["version"], "period": [HOLDOUT_START, HOLDOUT_END],
-              "temperature_mae_target_c": target_c, "weather_macro_f1_target": target_f1,
+              "temperature_mae_target_f": target_f, "weather_macro_f1_target": target_f1,
               "main_lead_days": 1, "horizons": {}}
     frames = []
     for lead in (1, 2):
         frame = holdout_predictions(bundle, features, actuals, lead)
-        temperature = temperature_metrics(frame, "temp_c")
+        temperature = temperature_metrics(frame, "temp_f")
         if temperature["n"] == 0:
             raise ValueError("No temperature predictions and labels overlap in the holdout.")
         weather = weather_metrics(frame, bundle["metadata"][lead]["weather"]["majority"])
@@ -210,13 +224,13 @@ def evaluate():
             "candidate_days": len(frame), "temperature": temperature, "weather": weather,
             "unscored_temperature_days": len(frame) - temperature["n"],
             "unscored_weather_days": len(frame) - weather["n"],
-            "temperature_reaches_target": bool(temperature["mae_c"] < target_c),
+            "temperature_reaches_target": bool(temperature["mae_f"] < target_f),
             "weather_reaches_reference": bool(weather["macro_f1"] >= target_f1),
         }
         if lead == 1:
             frame = attach_nws(frame, nws_path)
             result["temperature_benchmarks"] = reference_scores(frame)
-            save_figures(frame, weather, result["temperature_benchmarks"], target_c, OUTPUT / "figures")
+            save_figures(frame, weather, result["temperature_benchmarks"], target_f, OUTPUT / "figures")
         report["horizons"][str(lead)] = result
         frames.append(frame)
 
@@ -225,8 +239,8 @@ def evaluate():
     if set(val.model_version) != {bundle["version"]}:
         raise ValueError("Validation results and model bundle have different versions.")
     val = val.loc[val.lead_days.eq(1) & val.target_date.str.startswith("2025")].copy()
-    val.rename(columns={"temp_c": "actual_temp_c", "prediction_c": "temp_c"}, inplace=True)
-    val["persistence_temp_c"] = persistence(val.issue_date, actuals)
+    val.rename(columns={"temp_f": "actual_temp_f", "prediction_f": "temp_f"}, inplace=True)
+    val["persistence_temp_f"] = persistence(val.issue_date, actuals)
     val = val.merge(actuals[["target_date", "temp_hours"]], on="target_date", validate="one_to_one")
     val = attach_nws(val, nws_path)
     report["validation_2025_temperature_benchmarks"] = reference_scores(val)
@@ -234,7 +248,7 @@ def evaluate():
     write_csv(pd.concat(frames, ignore_index=True), OUTPUT / "predictions" / "test_predictions.csv")
     write_json(report, OUTPUT / "metrics" / "test_summary.json")
     for lead, result in report["horizons"].items():
-        print(f"+{lead} day | MAE {result['temperature']['mae_c']:.3f} C "
+        print(f"+{lead} day | MAE {result['temperature']['mae_f']:.3f} F "
               f"({result['temperature']['n']} days) | macro F1 {result['weather']['macro_f1']:.3f} "
               f"({result['weather']['n']} days)")
     print(f"NWS matched holdout days: {report['horizons']['1']['temperature_benchmarks']['nws_paired_days']}")

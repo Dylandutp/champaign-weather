@@ -36,3 +36,10 @@ footer{border-top:1px solid var(--stroke);padding-block:15px 24px;display:flex;j
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .coverage{margin:0 0 18px;--chart:#b18d51}.coverage>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px;font-size:12px;color:var(--muted)}.coverage b{font-variant-numeric:tabular-nums}.coverage .track{background:#e9e3d5}
 @media(max-width:450px){.panel-title{flex-direction:column;align-items:start;gap:6px}.panel-title h3{font-size:17px}}
+.page-controls{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(12px,3vw,36px)}
+.units label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.slider-row{display:flex;gap:6px;align-items:center}
+.slider-row button{border:0;background:transparent;padding:2px 3px;font-size:13px;cursor:pointer;color:var(--muted)}
+.slider-row button[aria-pressed=true]{color:var(--teal);font-weight:750}
+.slider-row input{width:46px;height:25px;accent-color:var(--teal);margin:0;cursor:pointer}
+@media(max-width:480px){.title-block{flex-wrap:wrap;align-items:center;gap:8px 20px}}

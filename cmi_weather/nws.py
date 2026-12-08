@@ -108,7 +108,7 @@ def fetch_day(day):
                 points = decode(res.content, cutoff, begin, end)
                 if points:
                     record = dict(target_date=str(day), issue_time=issue.isoformat(),
-                                  key=key, grid="NDFD CONUS 5 km", points=points)
+                                  key=key, grid="NDFD CONUS 5 km", unit="degC", points=points)
                     temporary = path.with_suffix(".tmp")
                     temporary.write_text(json.dumps(record), encoding="utf-8")
                     temporary.replace(path)
@@ -122,18 +122,23 @@ def aggregate():
     station = pd.read_csv(ROOT / "input/processed/hourly_temperature.csv")
     station["second"] = pd.to_datetime(station.valid_utc, utc=True).astype("int64") // 10**9
     daily = []
-    for day, group in station.dropna(subset=["temp_c"]).groupby("target_date"):
+    for day, group in station.dropna(subset=["temp_f"]).groupby("target_date"):
         path = CACHE / "point" / f"{day}.json"
         if not path.exists():
             continue
         point = json.loads(path.read_text(encoding="utf-8"))
-        stamps, temp = np.array(point["points"]).T
+        # Rasterio normalizes GRIB temperatures to Celsius. Convert the reference
+        # at ingestion so interpolation, daily means and evaluation use Fahrenheit.
+        if point.get("unit", "degC") != "degC":
+            raise ValueError(f"Unexpected NDFD point units in {path.name}")
+        stamps, temp_c = np.array(point["points"]).T
+        temp_f = temp_c * 9 / 5 + 32
         if min(group.second) < stamps[0] or max(group.second) > stamps[-1]:
             continue
         daily.append(dict(target_date=day, issue_time=point["issue_time"],
-                          nws_temp_c=np.interp(group.second, stamps, temp).mean(),
+                          nws_temp_f=np.interp(group.second, stamps, temp_f).mean(),
                           valid_hours=len(group), aws_key=point["key"]))
-    table = pd.DataFrame(daily, columns=["target_date", "issue_time", "nws_temp_c", "valid_hours", "aws_key"])
+    table = pd.DataFrame(daily, columns=["target_date", "issue_time", "nws_temp_f", "valid_hours", "aws_key"])
     table.to_csv(ROOT / "input/processed/nws_daily.csv", index=False)
     print(f"NDFD matched to observed hours on {len(table)} dates", flush=True)
 

@@ -1,4 +1,4 @@
-"""Evaluate the frozen models and export test predictions, scores and four PNGs."""
+"""Evaluate the frozen models and export test scores and charts in both temperature units."""
 
 from cmi_weather.model_evaluation import evaluate
 
