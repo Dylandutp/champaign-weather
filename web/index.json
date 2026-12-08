@@ -1,6 +1,7 @@
 {
   "start_date": "2026-01-01",
-  "updated_at": "2026-12-08T20:17:24.856041+00:00",
+  "temperature_unit": "F",
+  "updated_at": "2026-12-08T20:34:00.566762+00:00",
   "latest_complete_date": "2026-12-07",
   "months": [
     "2026-01",
@@ -21,16 +22,16 @@
       "target_date": "2026-11-30",
       "forecasts": [
         {
-          "temperature_c": 3.066,
+          "temperature_f": 37.6707,
           "weather": "snowy",
           "probabilities": {
             "sunny": 0.1402152721702634,
             "cloudy": 0.263502862686727,
             "rainy": 0.2844157546194619,
-            "snowy": 0.31186611052354757
+            "snowy": 0.3118661105235475
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-11-29T20:00:00-06:00",
           "observation_cutoff": "2026-11-29T19:45:00-06:00",
           "last_observation_utc": "2026-11-30T00:53:00Z",
@@ -38,7 +39,7 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 2.0568,
+          "temperature_f": 35.6345,
           "weather": "sunny",
           "probabilities": {
             "sunny": 0.28025326415342383,
@@ -47,7 +48,7 @@
             "snowy": 0.18313269159476797
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-11-28T20:00:00-06:00",
           "observation_cutoff": "2026-11-28T19:45:00-06:00",
           "last_observation_utc": "2026-11-29T00:53:00Z",
@@ -56,7 +57,7 @@
         }
       ],
       "actual": {
-        "temp_c": 1.088,
+        "temp_f": 33.9583,
         "weather": "sunny",
         "temp_reason": "ok",
         "weather_reason": "dry_clear",
@@ -68,16 +69,16 @@
       "target_date": "2026-12-01",
       "forecasts": [
         {
-          "temperature_c": 2.4921,
+          "temperature_f": 36.5864,
           "weather": "sunny",
           "probabilities": {
             "sunny": 0.2863758442841428,
-            "cloudy": 0.2858408787646496,
-            "rainy": 0.1446461778495711,
+            "cloudy": 0.28584087876464953,
+            "rainy": 0.14464617784957107,
             "snowy": 0.2831370991016366
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-11-30T20:00:00-06:00",
           "observation_cutoff": "2026-11-30T19:45:00-06:00",
           "last_observation_utc": "2026-12-01T00:53:00Z",
@@ -85,16 +86,16 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 1.1246,
+          "temperature_f": 34.0675,
           "weather": "cloudy",
           "probabilities": {
-            "sunny": 0.1906546136203385,
+            "sunny": 0.19065461362033848,
             "cloudy": 0.3161568794925245,
-            "rainy": 0.2341238581772815,
+            "rainy": 0.23412385817728146,
             "snowy": 0.2590646487098555
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-11-29T20:00:00-06:00",
           "observation_cutoff": "2026-11-29T19:45:00-06:00",
           "last_observation_utc": "2026-11-30T00:53:00Z",
@@ -103,7 +104,7 @@
         }
       ],
       "actual": {
-        "temp_c": 2.0139,
+        "temp_f": 35.625,
         "weather": "sunny",
         "temp_reason": "ok",
         "weather_reason": "dry_clear",
@@ -115,7 +116,7 @@
       "target_date": "2026-12-02",
       "forecasts": [
         {
-          "temperature_c": 3.9886,
+          "temperature_f": 39.1628,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.2659872096399382,
@@ -124,7 +125,7 @@
             "snowy": 0.22778767860746874
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-01T20:00:00-06:00",
           "observation_cutoff": "2026-12-01T19:45:00-06:00",
           "last_observation_utc": "2026-12-02T00:53:00Z",
@@ -132,7 +133,7 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 1.4505,
+          "temperature_f": 34.4281,
           "weather": "sunny",
           "probabilities": {
             "sunny": 0.28211894236614105,
@@ -141,7 +142,7 @@
             "snowy": 0.20061320833318255
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-11-30T20:00:00-06:00",
           "observation_cutoff": "2026-11-30T19:45:00-06:00",
           "last_observation_utc": "2026-12-01T00:53:00Z",
@@ -150,7 +151,7 @@
         }
       ],
       "actual": {
-        "temp_c": 7.1759,
+        "temp_f": 44.9167,
         "weather": "sunny",
         "temp_reason": "ok",
         "weather_reason": "dry_clear",
@@ -162,16 +163,16 @@
       "target_date": "2026-12-03",
       "forecasts": [
         {
-          "temperature_c": 8.0494,
+          "temperature_f": 46.4502,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.2584151287763285,
-            "cloudy": 0.19388367430268846,
+            "cloudy": 0.1938836743026885,
             "rainy": 0.49017839657184553,
             "snowy": 0.057522800349137565
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-02T20:00:00-06:00",
           "observation_cutoff": "2026-12-02T19:45:00-06:00",
           "last_observation_utc": "2026-12-03T00:53:00Z",
@@ -179,7 +180,7 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 2.9117,
+          "temperature_f": 37.2265,
           "weather": "cloudy",
           "probabilities": {
             "sunny": 0.2648384757388289,
@@ -188,7 +189,7 @@
             "snowy": 0.2042914485449244
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-01T20:00:00-06:00",
           "observation_cutoff": "2026-12-01T19:45:00-06:00",
           "last_observation_utc": "2026-12-02T00:53:00Z",
@@ -197,7 +198,7 @@
         }
       ],
       "actual": {
-        "temp_c": 10.2546,
+        "temp_f": 50.4583,
         "weather": "rainy",
         "temp_reason": "ok",
         "weather_reason": "observed_rain",
@@ -209,7 +210,7 @@
       "target_date": "2026-12-04",
       "forecasts": [
         {
-          "temperature_c": 8.1826,
+          "temperature_f": 46.7473,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.2748693725280452,
@@ -218,7 +219,7 @@
             "snowy": 0.049612670862565836
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-03T20:00:00-06:00",
           "observation_cutoff": "2026-12-03T19:45:00-06:00",
           "last_observation_utc": "2026-12-04T00:53:00Z",
@@ -226,16 +227,16 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 4.8796,
+          "temperature_f": 40.5808,
           "weather": "sunny",
           "probabilities": {
             "sunny": 0.3115494892850441,
             "cloudy": 0.26637673325233957,
-            "rainy": 0.2693768622679899,
-            "snowy": 0.15269691519462655
+            "rainy": 0.2693768622679898,
+            "snowy": 0.15269691519462653
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-02T20:00:00-06:00",
           "observation_cutoff": "2026-12-02T19:45:00-06:00",
           "last_observation_utc": "2026-12-03T00:53:00Z",
@@ -244,7 +245,7 @@
         }
       ],
       "actual": {
-        "temp_c": 11.9213,
+        "temp_f": 53.4583,
         "weather": "rainy",
         "temp_reason": "ok",
         "weather_reason": "observed_rain",
@@ -256,7 +257,7 @@
       "target_date": "2026-12-05",
       "forecasts": [
         {
-          "temperature_c": 8.0206,
+          "temperature_f": 46.2655,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.13235405911174036,
@@ -265,7 +266,7 @@
             "snowy": 0.0762177939717061
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-04T20:00:00-06:00",
           "observation_cutoff": "2026-12-04T19:45:00-06:00",
           "last_observation_utc": "2026-12-05T00:53:00Z",
@@ -273,16 +274,16 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 6.3234,
+          "temperature_f": 43.5686,
           "weather": "cloudy",
           "probabilities": {
-            "sunny": 0.2234823915491404,
-            "cloudy": 0.3355452909157738,
-            "rainy": 0.2859874990132645,
-            "snowy": 0.15498481852182142
+            "sunny": 0.22274313056544767,
+            "cloudy": 0.3415865930602239,
+            "rainy": 0.27941759713340286,
+            "snowy": 0.1562526792409257
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-03T20:00:00-06:00",
           "observation_cutoff": "2026-12-03T19:45:00-06:00",
           "last_observation_utc": "2026-12-04T00:53:00Z",
@@ -291,7 +292,7 @@
         }
       ],
       "actual": {
-        "temp_c": 10.9028,
+        "temp_f": 51.625,
         "weather": "cloudy",
         "temp_reason": "ok",
         "weather_reason": "dry_cloudy",
@@ -303,16 +304,16 @@
       "target_date": "2026-12-06",
       "forecasts": [
         {
-          "temperature_c": 10.0613,
+          "temperature_f": 50.2246,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.22113180460499998,
             "cloudy": 0.31312313262114655,
-            "rainy": 0.3921934879864359,
+            "rainy": 0.39219348798643594,
             "snowy": 0.07355157478741747
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-05T20:00:00-06:00",
           "observation_cutoff": "2026-12-05T19:45:00-06:00",
           "last_observation_utc": "2026-12-06T00:53:00Z",
@@ -320,16 +321,16 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 3.5611,
+          "temperature_f": 38.7279,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.2399757241503883,
             "cloudy": 0.24088819773772863,
             "rainy": 0.31826985748723347,
-            "snowy": 0.20086622062464957
+            "snowy": 0.20086622062464954
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-04T20:00:00-06:00",
           "observation_cutoff": "2026-12-04T19:45:00-06:00",
           "last_observation_utc": "2026-12-05T00:53:00Z",
@@ -338,7 +339,7 @@
         }
       ],
       "actual": {
-        "temp_c": 10.5787,
+        "temp_f": 51.0417,
         "weather": "rainy",
         "temp_reason": "ok",
         "weather_reason": "observed_rain",
@@ -350,16 +351,16 @@
       "target_date": "2026-12-07",
       "forecasts": [
         {
-          "temperature_c": 4.4301,
+          "temperature_f": 40.0079,
           "weather": "rainy",
           "probabilities": {
-            "sunny": 0.14993738264873074,
-            "cloudy": 0.22245368076057775,
+            "sunny": 0.14993738264873077,
+            "cloudy": 0.22245368076057773,
             "rainy": 0.42105819271004813,
             "snowy": 0.20655074388064346
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-06T20:00:00-06:00",
           "observation_cutoff": "2026-12-06T19:45:00-06:00",
           "last_observation_utc": "2026-12-07T00:53:00Z",
@@ -367,16 +368,16 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 4.5609,
+          "temperature_f": 40.3509,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.2311867241103812,
-            "cloudy": 0.24595131506143666,
+            "cloudy": 0.24595131506143664,
             "rainy": 0.357122792704921,
             "snowy": 0.16573916812326117
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-05T20:00:00-06:00",
           "observation_cutoff": "2026-12-05T19:45:00-06:00",
           "last_observation_utc": "2026-12-06T00:53:00Z",
@@ -385,7 +386,7 @@
         }
       ],
       "actual": {
-        "temp_c": 1.7361,
+        "temp_f": 35.125,
         "weather": "cloudy",
         "temp_reason": "ok",
         "weather_reason": "dry_cloudy",
@@ -397,7 +398,7 @@
       "target_date": "2026-12-08",
       "forecasts": [
         {
-          "temperature_c": 2.26,
+          "temperature_f": 36.1147,
           "weather": "sunny",
           "probabilities": {
             "sunny": 0.3861029660512331,
@@ -406,7 +407,7 @@
             "snowy": 0.16335033375536223
           },
           "lead_days": 1,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-07T20:00:00-06:00",
           "observation_cutoff": "2026-12-07T19:45:00-06:00",
           "last_observation_utc": "2026-12-08T00:53:00Z",
@@ -414,7 +415,7 @@
           "kind": "backtest"
         },
         {
-          "temperature_c": 2.9105,
+          "temperature_f": 37.1468,
           "weather": "rainy",
           "probabilities": {
             "sunny": 0.2246073224531256,
@@ -423,7 +424,7 @@
             "snowy": 0.19742845356902827
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-06T20:00:00-06:00",
           "observation_cutoff": "2026-12-06T19:45:00-06:00",
           "last_observation_utc": "2026-12-07T00:53:00Z",
@@ -437,16 +438,16 @@
       "target_date": "2026-12-09",
       "forecasts": [
         {
-          "temperature_c": 2.2437,
+          "temperature_f": 36.073,
           "weather": "sunny",
           "probabilities": {
-            "sunny": 0.35704030540196285,
+            "sunny": 0.3570403054019628,
             "cloudy": 0.19449539873328953,
             "rainy": 0.1918726450136362,
-            "snowy": 0.2565916508511116
+            "snowy": 0.2565916508511115
           },
           "lead_days": 2,
-          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "model_version": "cmi-f-a3d042eb38452d41",
           "issue_time": "2026-12-07T20:00:00-06:00",
           "observation_cutoff": "2026-12-07T19:45:00-06:00",
           "last_observation_utc": "2026-12-08T00:53:00Z",
