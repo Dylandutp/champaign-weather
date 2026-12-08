@@ -10,7 +10,7 @@ from sklearn.metrics import (confusion_matrix, f1_score, fbeta_score,
                              mean_absolute_error, mean_squared_error,
                              precision_recall_fscore_support)
 
-from .modeling import (HOLDOUT_END, HOLDOUT_START, OUTPUT, PROCESSED, ROOT, WEATHER,
+from .modeling import (HOLDOUT_END, HOLDOUT_START, OUTPUT, PROCESSED, WEATHER,
                        forecast, load_bundle, load_tables, write_csv, write_json)
 
 
@@ -276,7 +276,7 @@ def read_targets():
         import tomllib
     except ModuleNotFoundError:  # Python 3.10
         import tomli as tomllib
-    with (ROOT / "config.toml").open("rb") as handle:
+    with Path(__file__).with_name("config.toml").open("rb") as handle:
         settings = tomllib.load(handle)["evaluation"]
     temp = float(settings["temperature_mae_target_f"])
     weather = float(settings["weather_macro_f1_target"])

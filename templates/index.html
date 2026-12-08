@@ -1,10 +1,3 @@
-{% macro charts(items) -%}
-<div class="chart-grid">{% for file,title,celsius in items %}
-  <a href="./figures/{{ file|urlencode }}?v={{ asset_version }}"{% if celsius %} data-figure-f="./figures/{{ file|urlencode }}?v={{ asset_version }}" data-figure-c="./figures/{{ celsius|urlencode }}?v={{ asset_version }}"{% endif %} target="_blank" rel="noopener">
-    <img src="./figures/{{ file|urlencode }}?v={{ asset_version }}" alt="{{ title }}" loading="lazy"><span>{{ title }}</span>
-  </a>
-{% endfor %}</div>
-{%- endmacro -%}
 <!doctype html>
 <html lang="en-US">
 <head>
@@ -13,8 +6,8 @@
   <meta name="theme-color" content="#173f41">
   <title>Daily Forecast | Champaign Weather</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./static/weather.css?v={{ asset_version }}">
-  <script type="module" src="./static/weather.js?v={{ asset_version }}"></script>
+  <link rel="stylesheet" href="./static/weather.css?v=$asset_version">
+  <script type="module" src="./static/weather.js?v=$asset_version"></script>
 </head>
 <body>
   <header class="mast">
@@ -54,18 +47,26 @@
         </div>
         <p id="archive-status" class="archive-status" role="status"></p>
         <div class="panels">
-          {% for key,(label,temp_model,weather_model) in families.items() %}
-          <article class="measure-panel model-panel {{ key }}-panel" aria-labelledby="{{ key }}-heading">
-            <div class="panel-title"><h3 id="{{ key }}-heading">{{ label }}</h3></div>
-            <span class="caption">{{ temp_model }}</span><div class="temp"><span id="{{ key }}-temp">—</span><small data-temperature-unit>°F</small></div>
-            <span class="caption">{{ weather_model }}</span><div class="wx" id="{{ key }}-weather">—</div>
-            <div id="{{ key }}-probs" class="probs" role="group" aria-label="{{ label }} weather probabilities"></div>
+          <article class="measure-panel model-panel baseline-panel" aria-labelledby="baseline-heading">
+            <div class="panel-title"><h3 id="baseline-heading">Baseline</h3></div>
+            <span class="caption">Linear Regression</span><div class="temp"><span id="baseline-temp">—</span><small data-temperature-unit>°F</small></div>
+            <span class="caption">Logistic Regression</span><div class="wx" id="baseline-weather">—</div>
+            <div id="baseline-probs" class="probs" role="group" aria-label="Baseline weather probabilities"></div>
             <dl class="facts score-facts">
-              <div><dt>Temperature error</dt><dd id="{{ key }}-delta">—</dd></div>
-              <div><dt>Weather match</dt><dd id="{{ key }}-match">—</dd></div>
+              <div><dt>Temperature error</dt><dd id="baseline-delta">—</dd></div>
+              <div><dt>Weather match</dt><dd id="baseline-match">—</dd></div>
             </dl>
           </article>
-          {% endfor %}
+          <article class="measure-panel model-panel advanced-panel" aria-labelledby="advanced-heading">
+            <div class="panel-title"><h3 id="advanced-heading">Advanced</h3></div>
+            <span class="caption">Random Forest Regressor</span><div class="temp"><span id="advanced-temp">—</span><small data-temperature-unit>°F</small></div>
+            <span class="caption">Random Forest Classifier</span><div class="wx" id="advanced-weather">—</div>
+            <div id="advanced-probs" class="probs" role="group" aria-label="Advanced weather probabilities"></div>
+            <dl class="facts score-facts">
+              <div><dt>Temperature error</dt><dd id="advanced-delta">—</dd></div>
+              <div><dt>Weather match</dt><dd id="advanced-match">—</dd></div>
+            </dl>
+          </article>
           <article class="measure-panel actual-panel"><div class="panel-title"><h3>Observed</h3><span id="obs-tag" class="tag">—</span></div>
             <span class="caption">Daily mean temperature</span><div class="temp"><span id="actual-temp">—</span><small data-temperature-unit>°F</small></div>
             <span class="caption">Station observations</span><div class="wx" id="actual-weather">—</div>
@@ -91,8 +92,8 @@
               <tr><th scope="row">Weather accuracy</th><td id="baseline-accuracy">—</td><td id="advanced-accuracy">—</td></tr>
             </tbody>
           </table>
-          {% if comparison_figures %}<details class="figures"><summary>Baseline and advanced comparison charts <span>{{ comparison_figures|length }} charts</span></summary>{{ charts(comparison_figures) }}</details>{% endif %}
-          {% if figures %}<details class="figures"><summary>Additional evaluation charts <span>{{ figures|length }} charts</span></summary>{{ charts(figures) }}</details>{% endif %}
+          $comparison_charts
+          $evaluation_charts
         </section>
       </section>
     </div>

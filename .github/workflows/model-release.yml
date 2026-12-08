@@ -1,9 +1,15 @@
-name: Release pinned model
+name: Verify pinned model and publish Pages
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/model.json']
+    paths:
+      - '.github/model.json'
+      - '.github/requirements-pages.txt'
+      - '.github/workflows/pages.yml'
+      - 'app.py'
+      - 'templates/**'
+      - 'static/**'
 
 concurrency:
   group: publish-pinned-model

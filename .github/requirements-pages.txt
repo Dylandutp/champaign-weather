@@ -1,0 +1,8 @@
+# Daily observation refresh and inference with the pinned Python 3.10 model.
+numpy==1.23.5
+pandas==1.3.5
+scipy==1.13.1
+scikit-learn==1.2.2
+joblib==1.4.2
+threadpoolctl==3.5.0
+tzdata==2025.2
