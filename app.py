@@ -15,9 +15,19 @@ FIGURE_LABELS = {
     "weather_confusion_matrix.png": "Confusion matrix for sunny, cloudy, rainy and snowy days",
     "weather_class_scores.png": "Precision, recall and F1 by weather category",
 }
+COMPARISON_FIGURES = {
+    "proposal_temperature.png": "Temperature MAE and RMSE by model family",
+    "proposal_weather.png": "Macro-F1 and F1 for each weather category",
+}
 CELSIUS_FIGURES = {
     "temperature_timeseries.png": "temperature_timeseries_c.png",
     "temperature_mae.png": "temperature_mae_c.png",
+    "proposal_temperature.png": "proposal_temperature_c.png",
+}
+
+MODEL_FAMILIES = {
+    "baseline": ("Baseline", "Linear Regression", "Logistic Regression"),
+    "advanced": ("Advanced", "Random Forest Regressor", "Random Forest Classifier"),
 }
 
 
@@ -36,10 +46,14 @@ def create_app(*, data_dir=None, figures_dir=None):
 
     @app.get("/")
     def home():
+        def available_figures(labels):
+            return [(name, title, CELSIUS_FIGURES.get(name)) for name, title in labels.items()
+                    if (app.config["FIGURES"] / name).is_file()]
         return render_template(
             "index.html",
-            figures=[(name, title, CELSIUS_FIGURES.get(name)) for name, title in FIGURE_LABELS.items()
-                     if (app.config["FIGURES"] / name).is_file()],
+            families=MODEL_FAMILIES,
+            figures=available_figures(FIGURE_LABELS),
+            comparison_figures=available_figures(COMPARISON_FIGURES),
         )
 
     @app.get("/data/<name>")

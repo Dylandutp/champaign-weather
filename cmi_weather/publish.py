@@ -45,6 +45,40 @@ def record_for(history, day):
     return history.setdefault(str(day), {"target_date": str(day), "forecasts": [], "actual": None})
 
 
+def forecast_values(row):
+    return {
+        "temperature_f": round(float(row.temp_f), 4), "weather": row.weather,
+        "probabilities": {c: float(getattr(row, f"p_{c}")) for c in WEATHER},
+    }
+
+
+def issuance(row, lead, now):
+    issue = datetime.combine(date.fromisoformat(row.issue_date), time(20), LOCAL)
+    live = issue.date() == now.astimezone(LOCAL).date() and now >= issue
+    return {
+        "lead_days": lead, "model_version": row.model_version, "issue_time": issue.isoformat(),
+        "observation_cutoff": issue.replace(hour=19, minute=45).isoformat(),
+        "last_observation_utc": str(row.last_observation_utc),
+        "published_at": now.isoformat() if live else None, "kind": "live" if live else "backtest",
+    }
+
+
+def add_comparisons(history, selected, bundle, now):
+    targets = pd.to_datetime(selected.issue_date) + pd.Timedelta(days=1)
+    pending = selected.loc[[not history.get(day, {}).get("comparison") for day in targets.dt.strftime("%Y-%m-%d")]]
+    if pending.empty:
+        return
+    baseline = forecast(bundle, pending, 1, family="baseline")
+    advanced = forecast(bundle, pending, 1, family="advanced")
+    keys = ["issue_date", "target_date", "last_observation_utc", "model_version"]
+    if not baseline[keys].equals(advanced[keys]):
+        raise ValueError("Model comparison requires matching dates, observation cutoffs and bundle versions.")
+    for base, adv in zip(baseline.itertuples(index=False), advanced.itertuples(index=False)):
+        record_for(history, base.target_date)["comparison"] = {
+            **issuance(base, 1, now), "baseline": forecast_values(base), "advanced": forecast_values(adv),
+        }
+
+
 def snapshot(history, features, actuals, bundle, now, bootstrap=False):
     local_now = now.astimezone(LOCAL)
     today = local_now.date()
@@ -66,6 +100,8 @@ def snapshot(history, features, actuals, bundle, now, bootstrap=False):
         if not bootstrap:
             first_issue = max(first_issue, last_issue-timedelta(days=3))
         selected = features.loc[features.issue_date.between(str(first_issue), str(last_issue))]
+        if lead == 1:
+            add_comparisons(history, selected, bundle, now)
         pending = []
         for item in selected.itertuples():
             target = date.fromisoformat(item.issue_date) + timedelta(days=lead)
@@ -74,20 +110,13 @@ def snapshot(history, features, actuals, bundle, now, bootstrap=False):
         if not pending:
             continue
         for row in forecast(bundle, features.loc[pending], lead).itertuples(index=False):
-            issue = datetime.combine(date.fromisoformat(row.issue_date), time(20), LOCAL)
-            cutoff = issue.replace(hour=19, minute=45)
-            live = issue.date() == today and now >= issue
             record_for(history, row.target_date)["forecasts"].append({
-                "temperature_f": round(float(row.temp_f), 4), "weather": row.weather,
-                "probabilities": {c: float(getattr(row, f"p_{c}")) for c in WEATHER},
-                "lead_days": lead, "model_version": row.model_version, "issue_time": issue.isoformat(),
-                "observation_cutoff": cutoff.isoformat(), "last_observation_utc": str(row.last_observation_utc),
-                "published_at": now.isoformat() if live else None, "kind": "live" if live else "backtest",
+                **forecast_values(row), **issuance(row, lead, now),
             })
     return history
 
 
-def save_history(history, directory, now):
+def save_history(history, directory, now, comparison_metrics=None):
     today = now.astimezone(LOCAL).date()
     grouped = {}
     complete = []
@@ -96,15 +125,19 @@ def save_history(history, directory, now):
         grouped.setdefault(key[:7], {})[key] = record
         actual = record["actual"]
         if (actual is not None and actual["temp_f"] is not None and actual["weather"] is not None
-                and any(f["lead_days"] == 1 for f in record["forecasts"])):
+                and record.get("comparison")):
             complete.append(key)
         if key >= str(today-timedelta(days=8)):
             recent.append(record)
     for month, days in grouped.items():
         write_json({"days": days}, directory / f"{month}.json")
+    index = directory / "index.json"
+    if comparison_metrics is None and index.exists():
+        comparison_metrics = json.loads(index.read_text(encoding="utf-8")).get("comparison_metrics")
     write_json({"start_date": str(FIRST_DAY), "temperature_unit": "F", "updated_at": now.isoformat(),
+                "comparison_metrics": comparison_metrics,
                 "latest_complete_date": max(complete, default=None), "months": sorted(grouped),
-                "forecasts": recent}, directory / "index.json")
+                "forecasts": recent}, index)
 
 
 def main():
@@ -117,8 +150,13 @@ def main():
     features = pd.read_csv(PROCESSED / "features.csv")
     actuals = pd.read_csv(PROCESSED / "actuals.csv")
     now = datetime.now(timezone.utc)
-    snapshot(history, features, actuals, load_bundle(), now, args.bootstrap)
-    save_history(history, ARCHIVE, now)
+    bundle = load_bundle()
+    metrics_path = ROOT / "output/metrics/proposal_comparison.json"
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8")) if metrics_path.exists() else None
+    if metrics is not None and metrics["model_version"] != bundle["version"]:
+        raise ValueError("Re-run test.py to evaluate the current model families before publication.")
+    snapshot(history, features, actuals, bundle, now, args.bootstrap)
+    save_history(history, ARCHIVE, now, metrics)
     print(f"Published {len(history)} calendar dates in {ARCHIVE}")
 
 

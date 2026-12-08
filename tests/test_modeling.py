@@ -4,21 +4,30 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.linear_model import LinearRegression, LogisticRegression
 
 from cmi_weather.model_evaluation import attach_nws, chart_temperature, persistence, reference_scores
-from cmi_weather.modeling import WEATHER, eligible_training_mask, forecast, horizon_frame
+from cmi_weather.modeling import (FAMILY_CANDIDATES, WEATHER, eligible_training_mask,
+                                  fit_model, forecast, horizon_frame, predictors)
 
 
 class ConstantTemperature:
+    def __init__(self, temperature=12.):
+        self.temperature = temperature
+
     def predict(self, values):
-        return np.full(len(values), 12.0)
+        return np.full(len(values), self.temperature)
 
 
 class UnorderedClasses:
     classes_ = np.array(["rainy", "sunny", "snowy", "cloudy"])
 
+    def __init__(self, probabilities=(.7, .2, .08, .02)):
+        self.probabilities = probabilities
+
     def predict_proba(self, values):
-        return np.tile([.7, .2, .08, .02], (len(values), 1))
+        return np.tile(self.probabilities, (len(values), 1))
 
 
 class ModelContracts(unittest.TestCase):
@@ -43,6 +52,43 @@ class ModelContracts(unittest.TestCase):
         inputs.loc[1, "last_observation_utc"] = "2026-11-01T00:46:00Z"
         with self.assertRaisesRegex(ValueError, "cutoff"):
             horizon_frame(inputs, 1)
+
+    def test_named_families_route_both_tasks_without_changing_the_default(self):
+        inputs = pd.DataFrame({"issue_date": ["2026-03-07"], "last_observation_utc": ["2026-03-08T01:45Z"],
+                               "test_feature": [2.]})
+        info = {"train_last_target": "2025-12-30", "features": ["test_feature"]}
+        baseline_temp, advanced_temp = ConstantTemperature(45.), ConstantTemperature(49.)
+        baseline_wx, advanced_wx = UnorderedClasses(), UnorderedClasses((.2, .7, .08, .02))
+        bundle = {"version": "unit", "temperature_unit": "F", "family_candidates": FAMILY_CANDIDATES,
+                  "metadata": {1: {"weather": info, "temperature": info}},
+                  "candidate_models": {1: {"linear_regression": baseline_temp, "logistic_regression": baseline_wx,
+                                           "random_forest_regression": advanced_temp,
+                                           "random_forest_classifier": advanced_wx}},
+                  "models": {1: {"temperature": advanced_temp, "weather": baseline_wx}}}
+        default = forecast(bundle, inputs, 1)
+        for family, expected in [("baseline", [45., "rainy", .7]), ("advanced", [49., "sunny", .2])]:
+            actual = forecast(bundle, inputs, 1, family=family)
+            self.assertEqual(actual.columns.tolist(), default.columns.tolist())
+            self.assertEqual(actual.loc[0, ["temp_f", "weather", "p_rainy"]].tolist(), expected)
+        self.assertEqual(default.loc[0, ["temp_f", "weather"]].tolist(), [49., "rainy"])
+        with self.assertRaisesRegex(ValueError, "Unknown model family"):
+            forecast(bundle, inputs, 1, "invalid")
+        info["train_last_target"] = "2026-03-07"
+        with self.assertRaisesRegex(ValueError, "uses labels through"):
+            forecast(bundle, inputs, 1, "baseline")
+
+    def test_family_algorithms_and_collinear_linear_regression(self):
+        expected = {"temperature": (LinearRegression, RandomForestRegressor),
+                    "weather": (LogisticRegression, RandomForestClassifier)}
+        for task, estimators in expected.items():
+            for family, estimator_type in zip(("baseline", "advanced"), estimators):
+                name = FAMILY_CANDIDATES[family][task]
+                self.assertIsInstance(predictors(task)[name].named_steps["model"], estimator_type)
+        x = np.arange(30, dtype=float)
+        features = pd.DataFrame({"a": x, "b": x + 1e-13 * np.sin(x)})
+        pipe = fit_model(predictors("temperature")["linear_regression"], features, 4. + 2*x, "temperature")
+        self.assertEqual(pipe.named_steps["rank_reduction"].n_components_, 1)
+        np.testing.assert_allclose(pipe.predict(pd.DataFrame({"a": [29.], "b": [31.]})), [64.])
 
     def test_chart_temperature_offsets_apply_only_to_absolute_values(self):
         np.testing.assert_allclose(chart_temperature(np.array([32., 68.]), "C"), [0, 20])

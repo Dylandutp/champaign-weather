@@ -1,4 +1,4 @@
-"""Run expanding-year validation and save the four final models."""
+"""Validate by year and save both model families for each forecast horizon."""
 
 from cmi_weather.modeling import train
 

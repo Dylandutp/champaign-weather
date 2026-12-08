@@ -11,6 +11,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
+from sklearn.decomposition import PCA
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -30,6 +31,10 @@ HOLDOUT_START = "2026-01-01"
 HOLDOUT_END = "2026-11-29"
 KEY_FIELDS = {"issue_date", "last_observation_utc"}
 TARGETS = {"temperature": "temp_f", "weather": "weather"}
+FAMILY_CANDIDATES = {
+    "baseline": {"temperature": "linear_regression", "weather": "logistic_regression"},
+    "advanced": {"temperature": "random_forest_regression", "weather": "random_forest_classifier"},
+}
 SEED = 441
 
 
@@ -101,12 +106,18 @@ def predictors(task: str):
                           C=0.3, class_weight="balanced", max_iter=1500, random_state=SEED)),
                       ("random_forest_classifier", RandomForestClassifier(
                           class_weight="balanced_subsample", **forest_args))]
-    return {
-        name: Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
-                        ("scale", "passthrough" if name.startswith("random") else StandardScaler()),
-                        ("model", estimator)])
-        for name, estimator in candidates
-    }
+    pipelines = {}
+    for name, estimator in candidates:
+        steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
+        if not name.startswith("random"):
+            steps.append(("scale", StandardScaler()))
+        if name == "linear_regression":
+            # Lagged weather features and missingness flags contain linearly
+            # dependent columns. Discard numerical null directions before OLS.
+            steps.append(("rank_reduction", PCA(n_components=1 - 1e-12, svd_solver="full")))
+        steps.append(("model", estimator))
+        pipelines[name] = Pipeline(steps)
+    return pipelines
 
 
 def feature_matrix(data: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
@@ -125,7 +136,8 @@ def fit_model(pipe, x, y, task):
 
 def fit_bundle(features, actuals):
     bundle = {"version": "", "station": "CMI", "timezone": "America/Chicago",
-              "temperature_unit": "F", "sklearn_version": sklearn.__version__, "models": {}, "metadata": {}}
+              "temperature_unit": "F", "sklearn_version": sklearn.__version__,
+              "family_candidates": FAMILY_CANDIDATES, "candidate_models": {}, "models": {}, "metadata": {}}
     scores, validation_predictions = [], []
     digest = hashlib.sha256(Path(__file__).read_text(encoding="utf-8").encode("utf-8"))
     digest.update(sklearn.__version__.encode())
@@ -137,6 +149,7 @@ def fit_bundle(features, actuals):
         snapshot = data.loc[development, ["issue_date", "target_date", *cols, "temp_f", "weather"]]
         digest.update(pd.util.hash_pandas_object(snapshot, index=False).values.tobytes())
         bundle["models"][lead], bundle["metadata"][lead] = {}, {}
+        fitted = bundle["candidate_models"][lead] = {}
         for task, target_name in TARGETS.items():
             print(f"Validating +{lead} day {task} models", flush=True)
             task_rows, fold_predictions = [], []
@@ -172,12 +185,13 @@ def fit_bundle(features, actuals):
                 val_preds["lead_days"] = lead
                 validation_predictions.append(val_preds)
             train = eligible_training_mask(data, HOLDOUT_START, lead) & data[target_name].notna()
-            bundle["models"][lead][task] = fit_model(predictors(task)[winner], X.loc[train],
-                                                       data.loc[train, target_name], task)
+            for name, pipe in predictors(task).items():
+                fitted[name] = fit_model(pipe, X.loc[train], data.loc[train, target_name], task)
+            bundle["models"][lead][task] = fitted[winner]
             summary = {"candidate": winner, "features": cols, "n_train": int(train.sum()),
                        "train_first_target": data.loc[train, "target_date"].min(),
                        "train_last_target": data.loc[train, "target_date"].max(),
-                       "validation_mean": float(means[winner])}
+                       "validation_mean": float(means[winner]), "validation_mean_by_candidate": means.to_dict()}
             if task == "weather":
                 summary["majority"] = data.loc[train, target_name].value_counts().idxmax()
             bundle["metadata"][lead][task] = summary
@@ -191,7 +205,7 @@ def train():
     tmp = BUNDLE.with_suffix(".tmp")
     joblib.dump(bundle, tmp, compress=3)
     tmp.replace(BUNDLE)
-    metadata = {k: v for k, v in bundle.items() if k != "models"}
+    metadata = {k: v for k, v in bundle.items() if k not in {"models", "candidate_models"}}
     metadata["python_version"] = platform.python_version()
     metadata["validation_years"] = list(VALIDATION_YEARS)
     metadata["random_seed"] = SEED
@@ -213,7 +227,8 @@ def load_bundle(path: Path = BUNDLE):
     return bundle
 
 
-def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int) -> pd.DataFrame:
+def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int, family: str | None = None) -> pd.DataFrame:
+    """Use the validation winners by default, or the named baseline or advanced family."""
     if bundle.get("temperature_unit") != "F":
         raise ValueError("Forecasts require a native Fahrenheit model bundle.")
     data = horizon_frame(features_dataframe, lead_days)
@@ -222,7 +237,15 @@ def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int) -> pd.Dat
     if (data.issue_date <= trained_through).any():
         raise ValueError(f"This model uses labels through {trained_through}; select a later issue date.")
     X = feature_matrix(data, meta["temperature"]["features"])
-    models = bundle["models"][lead_days]
+    if family is None:
+        models = bundle["models"][lead_days]
+    else:
+        if family not in FAMILY_CANDIDATES:
+            raise ValueError(f"Unknown model family: {family}. Choose baseline or advanced.")
+        if family not in bundle.get("family_candidates", {}):
+            raise ValueError("This bundle contains only the selected models. Retrain to compare families.")
+        models = {task: bundle["candidate_models"][lead_days][name]
+                  for task, name in bundle["family_candidates"][family].items()}
     result = data[["issue_date", "target_date", "last_observation_utc"]].copy()
     result["lead_days"], result["model_version"] = lead_days, bundle["version"]
     if data.empty:

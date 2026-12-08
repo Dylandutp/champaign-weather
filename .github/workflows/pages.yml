@@ -39,8 +39,10 @@ jobs:
           tag=$(jq -r .tag .github/model.json)
           gh release download "$tag" --pattern 'bundle.joblib' --dir output/models
           printf '%s  %s\n' "$(jq -r .sha256 .github/model.json)" output/models/bundle.joblib | sha256sum -c -
+          gh release download "$tag" --pattern 'evaluation.zip' --dir "$RUNNER_TEMP"
+          printf '%s  %s\n' "$(jq -r .evaluation_sha256 .github/model.json)" "$RUNNER_TEMP/evaluation.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/evaluation.zip" 'output/metrics/proposal_comparison.json' 'output/figures/*.png'
           cp -r state/web output/predictions/web
-          cp -r state/figures output/figures
       - name: Refresh observations and predictions
         run: |
           python -m cmi_weather.data --recent

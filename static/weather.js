@@ -1,16 +1,17 @@
-import {availableForecast,dailyHours,displayDate,displayTemperature,displayTime,localNow,numeric,results,shiftDay,weatherNames} from "./weather-domain.mjs";
+import {availableComparison,availableForecast,dailyHours,displayDate,displayErrorMetric,displayTemperature,displayTime,localNow,numeric,results,shiftDay,weatherNames} from "./weather-domain.mjs";
 
 const get=id=>document.getElementById(id);
 const put=(id,value)=>{get(id).textContent=value;};
 const picker=get("pick-date");
 const slider=get("unit-slider");
 const temperatures=new Map();
+const families=["baseline","advanced"];
 let unit="F";
 try { if (localStorage.getItem("cmi-temperature-unit")==="C") unit="C"; } catch {}
 
-function showTemperature(id, value) {
-  temperatures.set(id,value);
-  put(id,displayTemperature(value,unit,id==="delta"));
+function showTemperature(id, value, difference=false) {
+  temperatures.set(id,{value,difference});
+  put(id,displayTemperature(value,unit,difference));
 }
 
 function setUnit(next) {
@@ -21,7 +22,8 @@ function setUnit(next) {
   for (const button of document.querySelectorAll("[data-unit-choice]")) {
     button.setAttribute("aria-pressed",String(button.dataset.unitChoice===unit));
   }
-  for (const [id,value] of temperatures) put(id,displayTemperature(value,unit,id==="delta"));
+  for (const [id,{value,difference}] of temperatures) put(id,displayTemperature(value,unit,difference));
+  drawMetrics(manifest?.comparison_metrics);
   for (const link of document.querySelectorAll("[data-figure-f]")) {
     const url=unit==="C"?link.dataset.figureC:link.dataset.figureF;
     link.setAttribute("href",url);
@@ -92,22 +94,50 @@ const reasonText={
 };
 function describe(reason,fallback) {return reasonText[reason]??fallback;}
 
+function drawMetrics(metrics) {
+  get("model-scores").hidden=!metrics;
+  if (!metrics) {
+    put("evaluation-period","Held-out scores are unavailable.");
+    return;
+  }
+  put("evaluation-period",metrics.start_date+" to "+metrics.end_date+" · "+
+    metrics.temperature_days+" days with temperature observations · "+metrics.weather_days+" days with weather labels");
+  for (const family of families) {
+    const scores=metrics[family];
+    put(family+"-mae",displayErrorMetric(scores?.mae_f,unit));
+    put(family+"-rmse",displayErrorMetric(scores?.rmse_f,unit));
+    put(family+"-f1",numeric(scores?.macro_f1)?scores.macro_f1.toFixed(3):"—");
+    put(family+"-accuracy",numeric(scores?.accuracy)?(scores.accuracy*100).toFixed(1)+"%":"—");
+  }
+}
+
+function drawFamily(family,prediction,actual) {
+  showTemperature(family+"-temp",prediction?.temperature_f);
+  put(family+"-weather",weather(prediction?.weather));
+  paintProbabilities(family+"-probs",prediction?.probabilities);
+  const {diff,matched}=results(prediction,actual);
+  showTemperature(family+"-delta",diff,true);
+  put(family+"-match",matched===null?"—":matched?"Match":"Miss");
+}
+
 function drawSelection(record,now,message="") {
   const day=picker.value;
   const pending=day>=localNow(now).date;
-  const f=availableForecast(record,now);
+  const comparison=availableComparison(record,now);
   const a=pending?null:record?.actual;
   const hasT=numeric(a?.temp_f),hasW=Object.hasOwn(weatherNames,a?.weather);
-  put("archive-status",message || (!f && day ? (pending?"The next-day forecast for this date has not arrived.":"No next-day forecast is available for this date."):""));
-  put("selected-kind",f?(f.kind==="backtest"?"Historical backtest":"Next-day forecast"):"Awaiting forecast");
-  showTemperature("selected-temp",f?.temperature_f);
-  put("selected-weather",weather(f?.weather));
-  paintProbabilities("selected-probs",f?.probabilities);
-  put("selected-issued",displayTime(f?.issue_time));
-  put("selected-published",f?.kind==="backtest"?"Historical backtest":displayTime(f?.published_at));
-  put("selected-cutoff",displayTime(f?.observation_cutoff));
-  put("selected-last-ob",displayTime(f?.last_observation_utc));
-  put("selected-model",f?.model_version??"—");
+  const missing="No model comparison is available for this date.";
+  const retrospective=comparison?.kind==="backtest";
+  const note=retrospective?"Historical backtest using observations available at the forecast cutoff.":"";
+  const messages=[message,comparison?note:(pending?"The next-day model comparison has not arrived.":missing)];
+  put("archive-status",messages.filter(Boolean).join(" "));
+  put("selected-kind",comparison?(retrospective?"Historical backtest":"Published forecast"):"Unavailable");
+  for (const family of families) drawFamily(family,comparison?.[family],a);
+  put("selected-issued",displayTime(comparison?.issue_time));
+  put("selected-published",retrospective?"Reconstructed after the issue date":displayTime(comparison?.published_at));
+  put("selected-cutoff",displayTime(comparison?.observation_cutoff));
+  put("selected-last-ob",displayTime(comparison?.last_observation_utc));
+  put("selected-model",comparison?.model_version??"—");
   showTemperature("actual-temp",a?.temp_f);
   put("actual-weather",weather(a?.weather));
   put("actual-hours",numeric(a?.hours)?a.hours+(a.hours===1?" hour":" hours"):"—");
@@ -123,9 +153,6 @@ function drawSelection(record,now,message="") {
     if (!hasW) notes.push("Weather unavailable — "+describe(a.weather_reason,"the observations do not support a classification"));
   }
   put("actual-status",notes.join(" · "));
-  const {diff,matched}=results(f,a);
-  showTemperature("delta",diff);
-  put("match",matched===null?"—":matched?"Match":"Miss");
 }
 
 async function readJSON(path) {
@@ -187,6 +214,7 @@ async function refresh() {
     if (picker.value<picker.min) picker.value=picker.min;
     picker.disabled=false;
     drawTomorrow(now);
+    drawMetrics(manifest.comparison_metrics);
     await showSelection(now);
   } catch {
     drawTomorrow(now,true);

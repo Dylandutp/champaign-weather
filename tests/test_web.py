@@ -46,6 +46,28 @@ class WebExportTests(unittest.TestCase):
             export_site(self.app, self.root / "site")
         self.assertFalse((self.root / "site/index.html").exists())
 
+    def test_two_model_families_and_comparison_charts(self):
+        forecast = {"temperature_f": 32.0, "weather": "sunny"}
+        pair = {"lead_days": 1, "kind": "backtest", "baseline": forecast,
+                "advanced": {"temperature_f": 41.0, "weather": "cloudy"}}
+        payload = {"days": {"2026-01-04": {"target_date": "2026-01-04",
+            "forecasts": [], "comparison": pair, "actual": {"temp_f": 35, "weather": None}}}}
+        (self.data / "2026-01.json").write_text(json.dumps(payload))
+        for name in ("proposal_temperature.png", "proposal_temperature_c.png", "proposal_weather.png"):
+            (self.figures / name).write_bytes(b"chart fixture")
+        site = export_site(self.app, self.root / "site")
+        html = (site / "index.html").read_text(encoding="utf-8")
+        for family in ("baseline", "advanced"):
+            for field in ("temp", "weather", "probs", "delta", "match", "mae", "rmse", "f1"):
+                self.assertIn(f'id="{family}-{field}"', html)
+        for model in ("Linear Regression", "Logistic Regression",
+                      "Random Forest Regressor", "Random Forest Classifier"):
+            self.assertIn(model, html)
+        self.assertIn('data-figure-c="./figures/proposal_temperature_c.png"', html)
+        self.assertIn('src="./figures/proposal_weather.png"', html)
+        saved = json.loads((site / "data/2026-01.json").read_bytes())
+        self.assertEqual(saved, payload)
+
 
 if __name__ == "__main__":
     unittest.main()

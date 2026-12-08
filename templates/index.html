@@ -1,3 +1,10 @@
+{% macro charts(items) -%}
+<div class="chart-grid">{% for file,title,celsius in items %}
+  <a href="./figures/{{ file|urlencode }}"{% if celsius %} data-figure-f="./figures/{{ file|urlencode }}" data-figure-c="./figures/{{ celsius|urlencode }}"{% endif %} target="_blank" rel="noopener">
+    <img src="./figures/{{ file|urlencode }}" alt="{{ title }}" loading="lazy"><span>{{ title }}</span>
+  </a>
+{% endfor %}</div>
+{%- endmacro -%}
 <!doctype html>
 <html lang="en-US">
 <head>
@@ -41,27 +48,50 @@
         <p id="tomorrow-status" class="status" role="status"></p>
       </aside>
       <section class="comparison" aria-labelledby="compare-heading">
-        <div class="section-head"><div><div class="eyebrow">DAILY ARCHIVE</div><h2 id="compare-heading">Forecast and observations</h2></div>
+        <div class="section-head"><div><div class="eyebrow">DAILY ARCHIVE</div><h2 id="compare-heading">Compare the forecasts</h2></div>
           <div class="calendar"><label for="pick-date">Forecast date</label><div class="calendar-controls"><button type="button" id="prev-date" aria-label="Previous day">‹</button><input type="date" id="pick-date" min="2026-01-01" disabled><button type="button" id="next-date" aria-label="Next day">›</button></div></div>
         </div>
         <p id="archive-status" class="archive-status" role="status"></p>
         <div class="panels">
-          <article class="measure-panel forecast-panel"><div class="panel-title"><h3>Forecast</h3><span id="selected-kind" class="tag">—</span></div>
-            <span class="caption">Predicted daily mean</span><div class="temp"><span id="selected-temp">—</span><small data-temperature-unit>°F</small></div>
-            <div class="wx" id="selected-weather">—</div>
-            <div id="selected-probs" class="probs"></div>
-            <dl class="facts"><div><dt>Forecast issue time</dt><dd id="selected-issued">—</dd></div><div><dt>Published</dt><dd id="selected-published">—</dd></div><div><dt>Observation cutoff</dt><dd id="selected-cutoff">—</dd></div><div><dt>Last observation</dt><dd id="selected-last-ob">—</dd></div><div><dt>Model version</dt><dd id="selected-model">—</dd></div></dl>
+          {% for key,(label,temp_model,weather_model) in families.items() %}
+          <article class="measure-panel model-panel {{ key }}-panel" aria-labelledby="{{ key }}-heading">
+            <div class="panel-title"><h3 id="{{ key }}-heading">{{ label }}</h3></div>
+            <span class="caption">{{ temp_model }}</span><div class="temp"><span id="{{ key }}-temp">—</span><small data-temperature-unit>°F</small></div>
+            <span class="caption">{{ weather_model }}</span><div class="wx" id="{{ key }}-weather">—</div>
+            <div id="{{ key }}-probs" class="probs" role="group" aria-label="{{ label }} weather probabilities"></div>
+            <dl class="facts score-facts">
+              <div><dt>Temperature error</dt><dd id="{{ key }}-delta">—</dd></div>
+              <div><dt>Weather match</dt><dd id="{{ key }}-match">—</dd></div>
+            </dl>
           </article>
+          {% endfor %}
           <article class="measure-panel actual-panel"><div class="panel-title"><h3>Observed</h3><span id="obs-tag" class="tag">—</span></div>
-            <span class="caption">Observed daily mean</span><div class="temp"><span id="actual-temp">—</span><small data-temperature-unit>°F</small></div>
-            <div class="wx" id="actual-weather">—</div>
+            <span class="caption">Daily mean temperature</span><div class="temp"><span id="actual-temp">—</span><small data-temperature-unit>°F</small></div>
+            <span class="caption">Station observations</span><div class="wx" id="actual-weather">—</div>
             <div class="coverage"><div><span>Temperature coverage</span><b id="coverage-value">—</b></div><span class="track"><i id="coverage-bar"></i></span></div>
             <dl class="facts obs-facts"><div><dt>Hours observed</dt><dd id="actual-hours">—</dd></div><div><dt>Station</dt><dd>CMI · Willard Airport</dd></div></dl>
             <p id="actual-status" class="obs-note" role="status"></p>
           </article>
         </div>
-        <div class="result-strip"><div><span>Temperature error <small>forecast − observed</small></span><strong id="delta">—</strong></div><div><span>Weather classification</span><strong id="match">—</strong></div></div>
-        {% if figures %}<details class="figures"><summary>Model evaluation <span>{{ figures|length }} charts</span></summary><div>{% for figure,title,celsius in figures %}<a href="./figures/{{ figure|urlencode }}"{% if celsius %} data-figure-f="./figures/{{ figure|urlencode }}" data-figure-c="./figures/{{ celsius|urlencode }}"{% endif %} target="_blank" rel="noopener"><img src="./figures/{{ figure|urlencode }}" alt="{{ title }}" loading="lazy"><small>{{ title }}</small></a>{% endfor %}</div></details>{% endif %}
+        <p class="score-note">Temperature error is the predicted daily mean minus the observed daily mean.</p>
+        <details class="release-details"><summary>Forecast record <span id="selected-kind" class="tag">—</span></summary>
+          <dl class="facts"><div><dt>Issue time</dt><dd id="selected-issued">—</dd></div><div><dt>Published</dt><dd id="selected-published">—</dd></div><div><dt>Observation cutoff</dt><dd id="selected-cutoff">—</dd></div><div><dt>Last observation</dt><dd id="selected-last-ob">—</dd></div><div><dt>Model version</dt><dd id="selected-model">—</dd></div></dl>
+        </details>
+        <section class="model-evaluation" aria-labelledby="held-out-heading">
+          <h3 id="held-out-heading">Held-out model comparison</h3>
+          <p id="evaluation-period" class="caption">Loading evaluation scores…</p>
+          <table id="model-scores" hidden>
+            <thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Advanced</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Mean absolute error</th><td id="baseline-mae">—</td><td id="advanced-mae">—</td></tr>
+              <tr><th scope="row">Root mean square error</th><td id="baseline-rmse">—</td><td id="advanced-rmse">—</td></tr>
+              <tr><th scope="row">Weather macro-F1</th><td id="baseline-f1">—</td><td id="advanced-f1">—</td></tr>
+              <tr><th scope="row">Weather accuracy</th><td id="baseline-accuracy">—</td><td id="advanced-accuracy">—</td></tr>
+            </tbody>
+          </table>
+          {% if comparison_figures %}<details class="figures"><summary>Baseline and advanced comparison charts <span>{{ comparison_figures|length }} charts</span></summary>{{ charts(comparison_figures) }}</details>{% endif %}
+          {% if figures %}<details class="figures"><summary>Additional evaluation charts <span>{{ figures|length }} charts</span></summary>{{ charts(figures) }}</details>{% endif %}
+        </section>
       </section>
     </div>
     <noscript>Enable JavaScript to view forecasts and explore the daily archive.</noscript>

@@ -43,6 +43,26 @@ export function displayTemperature(fahrenheit, unit, difference=false) {
   const rounded=Number(value.toFixed(1));
   return (difference && rounded>0?"+":"")+rounded.toFixed(1)+(difference?" °"+unit:"");
 }
+
+export function displayErrorMetric(fahrenheit, unit) {
+  if (!numeric(fahrenheit)) return "—";
+  const value=unit==="C" ? fahrenheit*5/9 : fahrenheit;
+  return value.toFixed(2)+" °"+unit;
+}
+
+function issuedBy(forecast,target,lead,instant) {
+  const issue=Date.parse(forecast.issue_time);
+  return forecast.lead_days===lead && Number.isFinite(issue) && issue<=instant.getTime() &&
+    localNow(new Date(issue)).date===shiftDay(target,-lead) &&
+    (forecast.kind!=="live" || (Number.isFinite(Date.parse(forecast.published_at)) && Date.parse(forecast.published_at)<=instant));
+}
+
+export function availableComparison(record, instant) {
+  const comparison=record?.comparison;
+  if (!comparison || !["live","backtest"].includes(comparison.kind)) return null;
+  return issuedBy(comparison,record.target_date,1,instant) ? comparison : null;
+}
+
 export function availableForecast(record, instant, tomorrow=false) {
   if (!record) return null;
   const {date,hour}=localNow(instant);
@@ -50,12 +70,7 @@ export function availableForecast(record, instant, tomorrow=false) {
   if (tomorrow && target!==shiftDay(date,1)) return null;
   const leads=tomorrow ? (hour>=20?[1,2]:[2]) : [1];
   for (const lead of leads) {
-    const eligible=(record.forecasts??[]).filter(f => {
-      const issue=Date.parse(f.issue_time);
-      return f.lead_days===lead && Number.isFinite(issue) && issue<=instant.getTime() &&
-        localNow(new Date(issue)).date===shiftDay(target,-lead) &&
-        (f.kind!=="live" || (Number.isFinite(Date.parse(f.published_at)) && Date.parse(f.published_at)<=instant));
-    });
+    const eligible=(record.forecasts??[]).filter(f => issuedBy(f,target,lead,instant));
     eligible.sort((a,b)=>(Number(b.kind==="live")-Number(a.kind==="live")) ||
       Date.parse(b.published_at??b.issue_time)-Date.parse(a.published_at??a.issue_time));
     if (eligible.length) return eligible[0];
