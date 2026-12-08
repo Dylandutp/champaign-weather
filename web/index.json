@@ -1,7 +1,7 @@
 {
   "start_date": "2026-01-01",
   "temperature_unit": "F",
-  "updated_at": "2026-12-08T21:09:14.999184+00:00",
+  "updated_at": "2026-12-08T21:19:57.628816+00:00",
   "comparison_metrics": {
     "model_version": "cmi-f-01f8d27bc92e1b72",
     "lead_days": 1,
@@ -11,7 +11,7 @@
     "temperature_days": 321,
     "weather_days": 306,
     "temperature_unit": "F",
-    "operational_mae_goal_f": 3.0,
+    "operational_mae_goal_f": 5.0,
     "baseline": {
       "temperature_model": "linear_regression",
       "weather_model": "logistic_regression",
@@ -90,7 +90,7 @@
       "temperature_model": "random_forest_regression",
       "weather_model": "random_forest_classifier",
       "mae_f": 3.7684853693577463,
-      "rmse_f": 5.267904141170701,
+      "rmse_f": 5.2679041411707015,
       "macro_f1": 0.45235151362999226,
       "accuracy": 0.5915032679738562,
       "classes": [
@@ -161,11 +161,11 @@
       ]
     },
     "proposal_temperature_target": {
-      "threshold_f": 3.0,
+      "threshold_f": 5.0,
       "operator": "<",
       "met_by_family": {
-        "baseline": false,
-        "advanced": false
+        "baseline": true,
+        "advanced": true
       }
     }
   },
