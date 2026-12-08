@@ -58,8 +58,9 @@ class WebExportTests(unittest.TestCase):
         site = export_site(self.app, self.root / "site")
         html = (site / "index.html").read_text(encoding="utf-8")
         for family in ("baseline", "advanced"):
-            for field in ("temp", "weather", "probs", "delta", "match", "mae", "rmse", "f1"):
+            for field in ("temp", "weather", "probs", "delta", "match", "mae", "rmse", "f1", "goal"):
                 self.assertIn(f'id="{family}-{field}"', html)
+        self.assertIn('Next-day temperature MAE goal', html)
         for model in ("Linear Regression", "Logistic Regression",
                       "Random Forest Regressor", "Random Forest Classifier"):
             self.assertIn(model, html)

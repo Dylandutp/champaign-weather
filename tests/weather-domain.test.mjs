@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {availableComparison,availableForecast,dailyHours,displayErrorMetric,displayTemperature,localNow,shiftDay,results} from "../static/weather-domain.mjs";
+import {availableComparison,availableForecast,dailyHours,displayErrorMetric,displayTemperature,localNow,shiftDay,results,temperatureGoal} from "../static/weather-domain.mjs";
 
 const preliminary={lead_days:2,kind:"live",issue_time:"2026-12-08T02:00:00Z",published_at:"2026-12-08T02:06:00Z"};
 const official={lead_days:1,kind:"live",issue_time:"2026-12-09T02:00:00Z",published_at:"2026-12-09T02:09:00Z"};
@@ -51,4 +51,12 @@ test("historical comparisons preserve both families and the operational release 
   assert.equal(availableComparison({...record,comparison:{...comparison,lead_days:2}},after),null);
   const retrospective={...comparison,kind:"backtest",published_at:null};
   assert.equal(availableComparison({...record,comparison:retrospective},after),retrospective);
+});
+
+test("held-out MAE goal uses interval units and each family's published decision",()=>{
+  const target={threshold_f:3,operator:"<",met_by_family:{baseline:false,advanced:false}};
+  assert.deepEqual(temperatureGoal(target,"F"),{limit:"< 3.0 °F",baseline:"Goal not met",advanced:"Goal not met"});
+  assert.deepEqual(temperatureGoal({...target,met_by_family:{baseline:true}},"C"),
+    {limit:"< 3.0 °F (≈ 1.67 °C)",baseline:"Goal met",advanced:"Unavailable"});
+  assert.equal(temperatureGoal({percent:3,status:"undefined_denominator"},"F"),null);
 });

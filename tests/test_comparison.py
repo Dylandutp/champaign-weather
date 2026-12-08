@@ -20,14 +20,20 @@ class ProposalComparisonTests(unittest.TestCase):
         bundle = {"version": "test", "metadata": {1: {"weather": {"majority": "sunny"}}},
                   "family_candidates": {"baseline": {"temperature": "linear_regression", "weather": "logistic_regression"},
                                         "advanced": {"temperature": "random_forest_regression", "weather": "random_forest_classifier"}}}
-        result = proposal_comparison(frame, bundle, 1)
+        result = proposal_comparison(frame, bundle, 1, target_f=3.0)
         self.assertEqual((result["temperature_days"], result["weather_days"]), (2, 3))
         self.assertEqual(result["baseline"]["mae_f"], .5)
         self.assertEqual(result["advanced"]["mae_f"], 2)
         self.assertAlmostEqual(result["advanced"]["rmse_f"], np.sqrt(8))
         self.assertAlmostEqual(result["baseline"]["macro_f1"], (2 / 3 + 1) / 4)
         self.assertEqual(result["advanced"]["macro_f1"], .75)
-        self.assertIsNone(result["proposal_temperature_target"]["met"])
+        self.assertEqual(result["proposal_temperature_target"], {
+            "threshold_f": 3.0, "operator": "<", "met_by_family": {"baseline": True, "advanced": True}})
+        # A displayed 3.00 may be just below the goal or equal to it.
+        frame.loc[frame.temperature_pair, "baseline_temp_f"] = frame.loc[frame.temperature_pair, "actual_temp_f"] + 2.9999
+        frame.loc[frame.temperature_pair, "advanced_temp_f"] = frame.loc[frame.temperature_pair, "actual_temp_f"] + 3.0
+        boundary = proposal_comparison(frame, bundle, 1, target_f=3.0)
+        self.assertEqual(boundary["proposal_temperature_target"]["met_by_family"], {"baseline": True, "advanced": False})
 
 
 if __name__ == "__main__":

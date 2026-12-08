@@ -54,7 +54,7 @@ def proposal_pair_masks(frame):
             "weather_pair": conditions.isin(WEATHER).all(axis=1)}
 
 
-def proposal_comparison(frame, bundle, lead):
+def proposal_comparison(frame, bundle, lead, target_f):
     temperature_pairs = frame.loc[frame.temperature_pair]
     weather_pairs = frame.loc[frame.weather_pair]
     if temperature_pairs.empty or weather_pairs.empty:
@@ -63,8 +63,7 @@ def proposal_comparison(frame, bundle, lead):
               "start_date": HOLDOUT_START, "end_date": HOLDOUT_END,
               "candidate_days": len(frame), "temperature_days": len(temperature_pairs),
               "weather_days": len(weather_pairs), "temperature_unit": "F",
-              "proposal_temperature_target": {"percent": 3, "denominator": None, "met": None,
-                                              "status": "undefined_denominator"}}
+              "operational_mae_goal_f": target_f if lead == 1 else None}
     majority = bundle["metadata"][lead]["weather"]["majority"]
     for family in ("baseline", "advanced"):
         temperature = temperature_metrics(temperature_pairs, f"{family}_temp_f")
@@ -75,6 +74,10 @@ def proposal_comparison(frame, bundle, lead):
                           "macro_f1": weather["macro_f1"], "accuracy": weather["accuracy"],
                           "classes": weather["classes"], "confusion_labels": weather["confusion_labels"],
                           "confusion_matrix": weather["confusion_matrix"]}
+    # The stated goal applies only to the next-day forecast. Score before rounding.
+    report["proposal_temperature_target"] = None if lead != 1 else {
+        "threshold_f": target_f, "operator": "<",
+        "met_by_family": {family: report[family]["mae_f"] < target_f for family in ("baseline", "advanced")}}
     return report
 
 
@@ -179,6 +182,10 @@ def save_figures(primary, scores, refs, comparison, target_f, directory):
     n = paired or refs["all_model_vs_persistence_days"]["model"]["n"]
     for unit, suffix in [("F", ""), ("C", "_c")]:
         fig, ax = plt.subplots(figsize=(6.7, 3.9))
+        target = chart_temperature(target_f, unit, difference=True)
+        goal = f"Goal: MAE < {target_f:g} °F"
+        if unit == "C":
+            goal += f" (≈ {target:.2f} °C)"
         x = np.arange(2)
         for family, name, offset, color in [
             ("baseline", "Linear regression", -.19, actual_color),
@@ -189,8 +196,9 @@ def save_figures(primary, scores, refs, comparison, target_f, directory):
             ax.bar_label(bars, fmt="%.2f", padding=3)
         ax.set(xticks=x, xticklabels=["MAE", "RMSE"], ylabel=f"Error (°{unit}), lower is better",
                title=f"Next-day temperature models on {comparison['temperature_days']} paired days")
-        ax.margins(y=.25)
-        ax.legend(frameon=False, ncol=2, loc="upper center")
+        ax.hlines(target, -.4, .4, colors="#7c5065", linestyles="--", linewidth=1.8, label=goal)
+        ax.margins(y=.18)
+        ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(.5,-.11))
         finish(fig, f"proposal_temperature{suffix}.png")
 
         fig, ax = plt.subplots(figsize=(9, 3.7))
@@ -207,11 +215,10 @@ def save_figures(primary, scores, refs, comparison, target_f, directory):
 
         fig, ax = plt.subplots(figsize=(7.7, 3.8))
         values = [chart_temperature(v, unit, difference=True) if v is not None else None for v in errors_f]
-        target = chart_temperature(target_f, unit, difference=True)
         bars = ax.bar(["Selected model", "Persistence", "NWS (NDFD)"],
                       [v if v is not None else 0 for v in values], color=[model_color, actual_color, reference_color])
         ax.bar_label(bars, labels=[f"{v:.2f}" if v is not None else "No matched data" for v in values], padding=4)
-        ax.axhline(target, color="#7c5065", linestyle="--", label=f"Operational MAE goal: {target:g} °{unit}")
+        ax.axhline(target, color="#7c5065", linestyle="--", label=goal)
         ax.set_ylim(0, max([target] + [v for v in values if v is not None]) * 1.25)
         ax.set(title=f"Next-day mean absolute error on {n} paired days", ylabel=f"MAE (°{unit}), lower is better")
         ax.legend(frameon=False)
@@ -285,8 +292,7 @@ def evaluate():
     frames = []
     for lead in (1, 2):
         frame = holdout_predictions(bundle, features, actuals, lead)
-        comparison = proposal_comparison(frame, bundle, lead)
-        comparison["operational_mae_goal_f"] = target_f
+        comparison = proposal_comparison(frame, bundle, lead, target_f)
         temperature = temperature_metrics(frame, "temp_f")
         if temperature["n"] == 0:
             raise ValueError("No temperature predictions and labels overlap in the holdout.")
@@ -296,7 +302,7 @@ def evaluate():
             "proposal_comparison": comparison,
             "unscored_temperature_days": len(frame) - temperature["n"],
             "unscored_weather_days": len(frame) - weather["n"],
-            "temperature_reaches_target": bool(temperature["mae_f"] < target_f),
+            "temperature_reaches_target": bool(temperature["mae_f"] < target_f) if lead == 1 else None,
             "weather_reaches_reference": bool(weather["macro_f1"] >= target_f1),
         }
         if lead == 1:
@@ -324,8 +330,13 @@ def evaluate():
         paired = result["proposal_comparison"]
         for family in ("baseline", "advanced"):
             item = paired[family]
+            goal = paired["proposal_temperature_target"]
+            status = ""
+            if goal is not None:
+                verdict = "met" if goal["met_by_family"][family] else "not met"
+                status = f" | MAE < {goal['threshold_f']:g} F: {verdict}"
             print(f"+{lead} day {family} | {item['temperature_model']}: MAE {item['mae_f']:.3f} F, "
                   f"RMSE {item['rmse_f']:.3f} F ({paired['temperature_days']} days) | "
-                  f"{item['weather_model']}: macro F1 {item['macro_f1']:.3f} ({paired['weather_days']} days)")
+                  f"{item['weather_model']}: macro F1 {item['macro_f1']:.3f} ({paired['weather_days']} days){status}")
     print(f"NWS matched holdout days: {report['horizons']['1']['temperature_benchmarks']['nws_paired_days']}")
 

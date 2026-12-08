@@ -1,4 +1,4 @@
-import {availableComparison,availableForecast,dailyHours,displayDate,displayErrorMetric,displayTemperature,displayTime,localNow,numeric,results,shiftDay,weatherNames} from "./weather-domain.mjs";
+import {availableComparison,availableForecast,dailyHours,displayDate,displayErrorMetric,displayTemperature,displayTime,localNow,numeric,results,shiftDay,temperatureGoal,weatherNames} from "./weather-domain.mjs";
 
 const get=id=>document.getElementById(id);
 const put=(id,value)=>{get(id).textContent=value;};
@@ -102,8 +102,12 @@ function drawMetrics(metrics) {
   }
   put("evaluation-period",metrics.start_date+" to "+metrics.end_date+" · "+
     metrics.temperature_days+" days with temperature observations · "+metrics.weather_days+" days with weather labels");
+  const goal=temperatureGoal(metrics.proposal_temperature_target,unit);
+  get("temperature-goal").hidden=!goal;
+  put("temperature-goal-limit",goal?.limit??"");
   for (const family of families) {
     const scores=metrics[family];
+    put(family+"-goal",goal?.[family]??"—");
     put(family+"-mae",displayErrorMetric(scores?.mae_f,unit));
     put(family+"-rmse",displayErrorMetric(scores?.rmse_f,unit));
     put(family+"-f1",numeric(scores?.macro_f1)?scores.macro_f1.toFixed(3):"—");

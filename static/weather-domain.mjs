@@ -44,10 +44,22 @@ export function displayTemperature(fahrenheit, unit, difference=false) {
   return (difference && rounded>0?"+":"")+rounded.toFixed(1)+(difference?" °"+unit:"");
 }
 
-export function displayErrorMetric(fahrenheit, unit) {
+export function displayErrorMetric(fahrenheit, unit, digits=2) {
   if (!numeric(fahrenheit)) return "—";
   const value=unit==="C" ? fahrenheit*5/9 : fahrenheit;
-  return value.toFixed(2)+" °"+unit;
+  return value.toFixed(digits)+" °"+unit;
+}
+
+export function temperatureGoal(target,unit) {
+  if (target?.operator!=="<" || !numeric(target.threshold_f)) return null;
+  const limit="< "+displayErrorMetric(target.threshold_f,"F",1);
+  const statuses=target.met_by_family??{};
+  const status=met=>typeof met==="boolean" ? (met?"Goal met":"Goal not met") : "Unavailable";
+  return {
+    limit:unit==="C" ? limit+" (≈ "+displayErrorMetric(target.threshold_f,"C")+")" : limit,
+    baseline:status(statuses.baseline),
+    advanced:status(statuses.advanced),
+  };
 }
 
 function issuedBy(forecast,target,lead,instant) {
