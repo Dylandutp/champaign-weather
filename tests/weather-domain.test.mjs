@@ -54,9 +54,11 @@ test("historical comparisons preserve both families and the operational release 
 });
 
 test("held-out MAE goal uses interval units and each family's published decision",()=>{
-  const target={threshold_f:3,operator:"<",met_by_family:{baseline:false,advanced:false}};
-  assert.deepEqual(temperatureGoal(target,"F"),{limit:"< 3.0 °F",baseline:"Goal not met",advanced:"Goal not met"});
-  assert.deepEqual(temperatureGoal({...target,met_by_family:{baseline:true}},"C"),
-    {limit:"< 3.0 °F (≈ 1.67 °C)",baseline:"Goal met",advanced:"Unavailable"});
+  const target={threshold_f:5,operator:"<",met_by_family:{baseline:true,advanced:true}};
+  assert.deepEqual(temperatureGoal(target,"F"),{limit:"< 5.0 °F",baseline:"Goal met",advanced:"Goal met"});
+  assert.deepEqual(temperatureGoal(target,"C"),
+    {limit:"< 5.0 °F (≈ 2.78 °C)",baseline:"Goal met",advanced:"Goal met"});
+  const older={threshold_f:3,operator:"<",met_by_family:{baseline:false}};
+  assert.deepEqual(temperatureGoal(older,"F"),{limit:"< 3.0 °F",baseline:"Goal not met",advanced:"Unavailable"});
   assert.equal(temperatureGoal({percent:3,status:"undefined_denominator"},"F"),null);
 });

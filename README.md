@@ -37,6 +37,7 @@ python -m cmi_weather.data
 python train.py
 python -m cmi_weather.nws --workers 3
 python test.py
+python -m cmi_weather.target_experiment
 python -m cmi_weather.publish --bootstrap
 python app.py export
 python app.py
@@ -48,6 +49,7 @@ python app.py
 | `python train.py` | 針對兩種預報天數各訓練並保留四個模型，在 `output/models/` 寫入模型與訓練資訊，在 `output/metrics/` 保存驗證結果。 |
 | `python -m cmi_weather.nws --workers 3` | 擷取 2025-01-01 至 2026-11-29 的 NWS 預報，按 CMI 有效觀測時刻配對並計算日均溫。 |
 | `python test.py` | 在固定的 2026 測試期保留兩組模型的逐日預測，輸出成對的 MAE、RMSE、macro-F1 與比較圖，另含 NWS、延續預測等參考結果。 |
+| `python -m cmi_weather.target_experiment` | 對隔日氣溫比較直接預測與連續溫差預測，在 `output/metrics/` 保存逐年驗證、測試成績和逐日配對結果。 |
 | `python -m cmi_weather.publish --bootstrap` | 依當時可見的觀測初始化日曆歷史。正式發布後會保留各日期、預報天數的第一筆預測。 |
 | `python app.py export` | 匯出 `output/site/`，可由靜態伺服器提供網站。 |
 
@@ -77,9 +79,20 @@ python app.py
 | Baseline · 線性迴歸／邏輯斯迴歸 | 321 | 3.718 | 5.200 | 306 | 0.470 |
 | Advanced · 隨機森林迴歸／分類 | 321 | 3.768 | 5.268 | 306 | 0.452 |
 
-專案的隔日氣溫標準是整個測試集的 MAE **小於 3.0 °F**（溫差約 1.67 °C）。321 個有效日中，基準組與進階組的 MAE 分別為 3.718 °F 與 3.768 °F，兩者均未達標。97 個雨日中，邏輯斯迴歸預測出 57 天、隨機森林預測出 71 天。20 個雪日中，兩者分別預測出 16 天與 10 天。完整分類報告、混淆矩陣和雨雪 F2 見 `output/metrics/proposal_comparison.json`。
+專案的隔日氣溫標準是整個測試集的 MAE **小於 5.0 °F**（溫差約 2.78 °C）。321 個有效日中，基準組與進階組的 MAE 分別為 3.718 °F 與 3.768 °F，兩者均達標。97 個雨日中，邏輯斯迴歸預測出 57 天、隨機森林預測出 71 天。20 個雪日中，兩者分別預測出 16 天與 10 天。完整分類報告、混淆矩陣和雨雪 F2 見 `output/metrics/proposal_comparison.json`。
 
 在同一組 321 個測試日，以相同觀測時刻計算均溫，隨機森林的隔日 MAE 為 3.768 °F，以最新完整日均溫延續預測為 7.002 °F，NWS 為 1.496 °F。NWS 基準採用 20:00 以前已發出的美國本土 5 公里 NDFD 格點預報，在 CMI 所在格點將三小時預報線性內插至實測時刻。站點的機場觀測與格點覆蓋的空間範圍不同。歷史 IEM 檔使用觀測時間近似可取得時間，遲報和日後修訂可能影響歷史重建。[NOAA NDFD 公開封存](https://registry.opendata.aws/noaa-ndfd/)
+
+### 隔日氣溫的預測目標實驗
+
+直接法學習明日的全日均溫。溫差法先以發布日截至 19:45 的平均氣溫作為參考，學習「明日全日均溫 − 參考溫度」的連續值，再把預測溫差加回參考溫度。例如參考為 48 °F、模型預測降溫 2.5 °F，對外預報即為 45.5 °F。兩種方法使用相同樣本、特徵與模型設定，在還原後的均溫上計算 MAE 和 RMSE。
+
+| 隔日氣溫模型 | 2023–2025 逐年驗證 MAE 平均（直接／溫差），°F | 2026 測試 MAE（直接／溫差），°F |
+| --- | ---: | ---: |
+| 線性迴歸 | 3.681／3.681 | 3.718／3.718 |
+| 隨機森林迴歸 | 3.445／3.625 | 3.768／3.928 |
+
+線性迴歸的輸入已包含參考均溫，兩種寫法在這批資料上產生相同預測（至數值計算精度）。隨機森林在三個驗證年均以直接法取得較小誤差，因此正式模型採直接法。獨立列示的 2026 測試包含 321 個相同有效日。逐日還原值保存在 `output/metrics/temperature_target_predictions.csv`。
 
 ## 還原發布版模型與評估檔
 

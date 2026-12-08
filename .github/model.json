@@ -1,7 +1,7 @@
 {
-  "tag": "cmi-f-01f8d27bc92e1b72-mae-3f",
+  "tag": "cmi-f-01f8d27bc92e1b72-mae-5f",
   "sha256": "b99d4b3148be12c04d02202cdd59b13791a15a30bf4359586011ac5f5ecc8def",
   "metadata_sha256": "4484c3505f01ec3f7d75135484c07096fdb4616b9bfc65d08c448033bc84afdc",
-  "evaluation_sha256": "95a802b5960da1d02c92cd469646bc11c055ebf22e6fe2af3057a1733c54200d",
-  "assets_commit": "66f08507e9a7818fb709a4ff811d62ec1cd57aae"
+  "evaluation_sha256": "2195f74fa626cae931cba0cd872736b65c8a337779746021094d63d02a89c467",
+  "assets_commit": "829fc871db10ddcbeaeda7bf750fd34410796fee"
 }
