@@ -1,8 +1,13 @@
 {
-  "version": "cmi-f-01f8d27bc92e1b72",
+  "version": "cmi-f-3552f7cbb4da10b8",
   "station": "CMI",
   "timezone": "America/Chicago",
   "temperature_unit": "F",
+  "weather_labels": [
+    "dry",
+    "rainy",
+    "snowy"
+  ],
   "sklearn_version": "1.2.2",
   "family_candidates": {
     "baseline": {
@@ -300,12 +305,12 @@
         "n_train": 6715,
         "train_first_target": "2006-01-01",
         "train_last_target": "2025-12-30",
-        "validation_mean": 0.4605296570057773,
+        "validation_mean": 0.58740405880438,
         "validation_mean_by_candidate": {
-          "logistic_regression": 0.4506351285240508,
-          "random_forest_classifier": 0.4605296570057773
+          "logistic_regression": 0.549372066785315,
+          "random_forest_classifier": 0.58740405880438
         },
-        "majority": "sunny"
+        "majority": "dry"
       }
     },
     "2": {
@@ -448,10 +453,10 @@
         "n_train": 7216,
         "train_first_target": "2006-01-01",
         "train_last_target": "2025-12-29",
-        "validation_mean": 5.371463691498989,
+        "validation_mean": 5.371463691498988,
         "validation_mean_by_candidate": {
           "linear_regression": 5.627016855984767,
-          "random_forest_regression": 5.371463691498989
+          "random_forest_regression": 5.371463691498988
         }
       },
       "weather": {
@@ -593,12 +598,12 @@
         "n_train": 6712,
         "train_first_target": "2006-01-01",
         "train_last_target": "2025-12-29",
-        "validation_mean": 0.36832540240466144,
+        "validation_mean": 0.47860520719606864,
         "validation_mean_by_candidate": {
-          "logistic_regression": 0.3546621850047327,
-          "random_forest_classifier": 0.36832540240466144
+          "logistic_regression": 0.4336826855332745,
+          "random_forest_classifier": 0.47860520719606864
         },
-        "majority": "sunny"
+        "majority": "dry"
       }
     }
   },
