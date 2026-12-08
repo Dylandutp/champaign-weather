@@ -1,0 +1,3 @@
+[evaluation]
+temperature_mae_target_c = 3.0
+weather_macro_f1_target = 0.70

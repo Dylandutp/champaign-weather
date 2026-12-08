@@ -1,0 +1,66 @@
+export const weatherNames = {sunny:"晴", cloudy:"陰", rainy:"雨", snowy:"雪"};
+const zone = "America/Chicago";
+const localParts = new Intl.DateTimeFormat("en-US", {
+  timeZone:zone, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", hourCycle:"h23"
+});
+const timeDisplay = new Intl.DateTimeFormat("zh-TW", {
+  timeZone:zone, year:"numeric", month:"2-digit", day:"2-digit",
+  hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+});
+const dateDisplay = new Intl.DateTimeFormat("zh-TW", {
+  timeZone:"UTC", month:"long", day:"numeric", weekday:"long"
+});
+
+export function localNow(instant) {
+  const fields = Object.fromEntries(localParts.formatToParts(instant).map(p=>[p.type,p.value]));
+  return {date:fields.year+"-"+fields.month+"-"+fields.day, hour:Number(fields.hour)};
+}
+
+export function shiftDay(iso, count) {
+  const date = new Date(iso+"T12:00:00Z");
+  date.setUTCDate(date.getUTCDate()+count);
+  return date.toISOString().slice(0,10);
+}
+
+export function displayDate(iso) { return dateDisplay.format(new Date(iso+"T12:00:00Z")); }
+export function dailyHours(iso) {
+  // Iterate unique UTC hours. A local calendar day can have 23, 24, or 25.
+  const midnight=Date.parse(iso+"T00:00:00Z");
+  let count=0;
+  for(let h=0;h<32;h++) {
+    if (localNow(new Date(midnight+h*3600000)).date===iso) count++;
+  }
+  return count;
+}
+export function displayTime(value) {
+  const date = value ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? timeDisplay.format(date) : "—";
+}
+export function numeric(value) { return typeof value==="number" && Number.isFinite(value); }
+export function availableForecast(record, instant, tomorrow=false) {
+  if (!record) return null;
+  const {date,hour}=localNow(instant);
+  const target=record.target_date;
+  if (tomorrow && target!==shiftDay(date,1)) return null;
+  const leads=tomorrow ? (hour>=20?[1,2]:[2]) : [1];
+  for (const lead of leads) {
+    const eligible=(record.forecasts??[]).filter(f => {
+      const issue=Date.parse(f.issue_time);
+      return f.lead_days===lead && Number.isFinite(issue) && issue<=instant.getTime() &&
+        localNow(new Date(issue)).date===shiftDay(target,-lead) &&
+        (f.kind!=="live" || (Number.isFinite(Date.parse(f.published_at)) && Date.parse(f.published_at)<=instant));
+    });
+    eligible.sort((a,b)=>(Number(b.kind==="live")-Number(a.kind==="live")) ||
+      Date.parse(b.published_at??b.issue_time)-Date.parse(a.published_at??a.issue_time));
+    if (eligible.length) return eligible[0];
+  }
+  return null;
+}
+
+export function results(forecast,actual) {
+  const diff=numeric(forecast?.temperature_c) && numeric(actual?.temp_c)
+    ? forecast.temperature_c-actual.temp_c : null;
+  const matched=Object.hasOwn(weatherNames, forecast?.weather) && Object.hasOwn(weatherNames, actual?.weather)
+    ? forecast.weather===actual.weather : null;
+  return {diff,matched};
+}
