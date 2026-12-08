@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
@@ -9,7 +10,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 
 from cmi_weather.model_evaluation import attach_nws, chart_temperature, persistence, reference_scores
 from cmi_weather.modeling import (FAMILY_CANDIDATES, WEATHER, eligible_training_mask,
-                                  fit_model, forecast, horizon_frame, predictors)
+                                  fit_model, forecast, horizon_frame, load_bundle, load_tables, predictors)
 
 
 class ConstantTemperature:
@@ -21,9 +22,9 @@ class ConstantTemperature:
 
 
 class UnorderedClasses:
-    classes_ = np.array(["rainy", "sunny", "snowy", "cloudy"])
+    classes_ = np.array(["rainy", "dry", "snowy"])
 
-    def __init__(self, probabilities=(.7, .2, .08, .02)):
+    def __init__(self, probabilities=(.7, .2, .1)):
         self.probabilities = probabilities
 
     def predict_proba(self, values):
@@ -41,13 +42,15 @@ class ModelContracts(unittest.TestCase):
                                "last_observation_utc": ["2026-03-08T01:45:00Z", "2026-11-01T00:45:00Z"],
                                "test_feature": [5, 6]})
         info = {"train_last_target": "2025-12-29", "features": ["test_feature"]}
-        bundle = {"version": "unit", "temperature_unit": "F", "metadata": {2: {"temperature": info, "weather": info}},
+        bundle = {"version": "unit", "temperature_unit": "F", "weather_labels": list(WEATHER),
+                  "metadata": {2: {"temperature": info, "weather": info}},
                   "models": {2: {"temperature": ConstantTemperature(), "weather": UnorderedClasses()}}}
         result = forecast(bundle, inputs, 2)
         self.assertEqual(result.target_date.tolist(), ["2026-03-09", "2026-11-02"])
         self.assertEqual(result.temp_f.tolist(), [12.0, 12.0])
         self.assertEqual(result.weather.tolist(), ["rainy", "rainy"])
         self.assertTrue((result.p_rainy == .7).all())
+        self.assertEqual([c for c in result if c.startswith("p_")], ["p_dry", "p_rainy", "p_snowy"])
         np.testing.assert_allclose(result[[f"p_{w}" for w in WEATHER]].sum(axis=1), 1)
         inputs.loc[1, "last_observation_utc"] = "2026-11-01T00:46:00Z"
         with self.assertRaisesRegex(ValueError, "cutoff"):
@@ -58,15 +61,16 @@ class ModelContracts(unittest.TestCase):
                                "test_feature": [2.]})
         info = {"train_last_target": "2025-12-30", "features": ["test_feature"]}
         baseline_temp, advanced_temp = ConstantTemperature(45.), ConstantTemperature(49.)
-        baseline_wx, advanced_wx = UnorderedClasses(), UnorderedClasses((.2, .7, .08, .02))
-        bundle = {"version": "unit", "temperature_unit": "F", "family_candidates": FAMILY_CANDIDATES,
+        baseline_wx, advanced_wx = UnorderedClasses(), UnorderedClasses((.2, .7, .1))
+        bundle = {"version": "unit", "temperature_unit": "F", "weather_labels": list(WEATHER),
+                  "family_candidates": FAMILY_CANDIDATES,
                   "metadata": {1: {"weather": info, "temperature": info}},
                   "candidate_models": {1: {"linear_regression": baseline_temp, "logistic_regression": baseline_wx,
                                            "random_forest_regression": advanced_temp,
                                            "random_forest_classifier": advanced_wx}},
                   "models": {1: {"temperature": advanced_temp, "weather": baseline_wx}}}
         default = forecast(bundle, inputs, 1)
-        for family, expected in [("baseline", [45., "rainy", .7]), ("advanced", [49., "sunny", .2])]:
+        for family, expected in [("baseline", [45., "rainy", .7]), ("advanced", [49., "dry", .2])]:
             actual = forecast(bundle, inputs, 1, family=family)
             self.assertEqual(actual.columns.tolist(), default.columns.tolist())
             self.assertEqual(actual.loc[0, ["temp_f", "weather", "p_rainy"]].tolist(), expected)
@@ -76,6 +80,34 @@ class ModelContracts(unittest.TestCase):
         info["train_last_target"] = "2026-03-07"
         with self.assertRaisesRegex(ValueError, "uses labels through"):
             forecast(bundle, inputs, 1, "baseline")
+
+    def test_legacy_processed_labels_map_to_dry_and_preserve_missing_observations(self):
+        days = pd.date_range("2026-01-01", periods=6)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            features = pd.DataFrame({"issue_date": days, "temp_f_latest": 40., "dew_f_latest": 35.})
+            features.to_csv(path / "features.csv", index=False)
+            actuals = pd.DataFrame({"target_date": days, "temp_f": 40.,
+                                    "weather": ["sunny", "cloudy", "dry", "rainy", "snowy", None]})
+            actuals.to_csv(path / "actuals.csv", index=False)
+            _, actual = load_tables(path)
+            self.assertEqual(actual.weather.dropna().tolist(), ["dry", "dry", "dry", "rainy", "snowy"])
+            self.assertTrue(pd.isna(actual.weather.iloc[-1]))
+            actuals.loc[0, "weather"] = "haze"
+            actuals.to_csv(path / "actuals.csv", index=False)
+            with self.assertRaisesRegex(ValueError, "haze"):
+                load_tables(path)
+
+    def test_legacy_model_cannot_be_loaded_or_used_for_forecasting(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "model.joblib"
+            for extra in [{}, {"weather_labels": ["sunny", "cloudy", "rainy", "snowy"]}]:
+                legacy = {"temperature_unit": "F", **extra}
+                joblib.dump(legacy, path)
+                with self.assertRaisesRegex(ValueError, "dry, rainy, snowy"):
+                    load_bundle(path)
+                with self.assertRaisesRegex(ValueError, "dry, rainy, snowy"):
+                    forecast(legacy, pd.DataFrame(), 1)
 
     def test_family_algorithms_and_collinear_linear_regression(self):
         expected = {"temperature": (LinearRegression, RandomForestRegressor),

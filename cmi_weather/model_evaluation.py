@@ -62,7 +62,7 @@ def proposal_comparison(frame, bundle, lead, target_f):
     report = {"model_version": bundle["version"], "lead_days": lead,
               "start_date": HOLDOUT_START, "end_date": HOLDOUT_END,
               "candidate_days": len(frame), "temperature_days": len(temperature_pairs),
-              "weather_days": len(weather_pairs), "temperature_unit": "F",
+              "weather_days": len(weather_pairs), "weather_labels": list(WEATHER), "temperature_unit": "F",
               "operational_mae_goal_f": target_f if lead == 1 else None}
     majority = bundle["metadata"][lead]["weather"]["majority"]
     for family in ("baseline", "advanced"):
@@ -131,6 +131,8 @@ def weather_metrics(frame, majority, prediction="weather"):
     true, pred = paired.actual_weather, paired[prediction]
     if paired.empty:
         raise ValueError("No weather forecasts and labels overlap in the holdout.")
+    if majority not in WEATHER or not paired.isin(WEATHER).all().all():
+        raise ValueError(f"Evaluation expects weather labels {', '.join(WEATHER)}.")
     prec, recall, f1, support = precision_recall_fscore_support(true, pred, labels=WEATHER, zero_division=0)
     f2 = fbeta_score(true, pred, labels=WEATHER, average=None, beta=2, zero_division=0)
     by_class = [{"weather": cat, "precision": float(prec[k]), "recall": float(recall[k]),
@@ -247,7 +249,9 @@ def save_figures(primary, scores, refs, comparison, target_f, directory):
         ax.text(j, i, str(count), ha="center", va="center",
                 color="white" if count > matrix.max() * .55 else "#152532")
     fig.colorbar(image, ax=ax, label="Days", shrink=.85)
-    ax.set(xticks=range(4), xticklabels=WEATHER, yticks=range(4), yticklabels=WEATHER,
+    labels = [name.title() for name in scores["confusion_labels"]]
+    ticks = range(len(labels))
+    ax.set(xticks=ticks, xticklabels=labels, yticks=ticks, yticklabels=labels,
            title="Next-day weather classification", xlabel="Forecast", ylabel="Observed")
     finish(fig, "weather_confusion_matrix.png")
 
@@ -255,14 +259,14 @@ def save_figures(primary, scores, refs, comparison, target_f, directory):
     fig, (ax, support_ax) = plt.subplots(2, 1, figsize=(7.6, 5), sharex=True,
                                          gridspec_kw={"height_ratios": [2, 1]})
     x = np.arange(len(data))
-    for offset, key, color in [(-.24, "precision", model_color), (0, "recall", reference_color),
-                               (.24, "f1", actual_color)]:
-        ax.bar(x + offset, data[key], width=.22, color=color, label=key.capitalize())
+    for offset, key, color in [(-.30, "precision", model_color), (-.10, "recall", reference_color),
+                               (.10, "f1", actual_color), (.30, "f2", "#92638b")]:
+        ax.bar(x + offset, data[key], width=.18, color=color, label=key.capitalize())
     ax.set(title="Next-day weather scores by observed class", ylim=(0, 1.05), ylabel="Score")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(.5, 1.05), ncol=3)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(.5, 1.05), ncol=4)
     bars = support_ax.bar(x, data.support, color="#91a8b3", width=.52)
     support_ax.bar_label(bars, padding=2)
-    support_ax.set(xticks=x, xticklabels=WEATHER, ylabel="Test days", ylim=(0, max(data.support) * 1.24))
+    support_ax.set(xticks=x, xticklabels=data.weather.str.title(), ylabel="Test days", ylim=(0, max(data.support) * 1.24))
     support_ax.yaxis.set_major_locator(MaxNLocator(integer=True, nbins=3))
     finish(fig, "weather_class_scores.png")
 
@@ -288,7 +292,7 @@ def evaluate():
     nws_path = PROCESSED / "nws_daily.csv"
     report = {"model_version": bundle["version"], "period": [HOLDOUT_START, HOLDOUT_END],
               "temperature_mae_target_f": target_f, "weather_macro_f1_target": target_f1,
-              "main_lead_days": 1, "horizons": {}}
+              "main_lead_days": 1, "weather_labels": list(WEATHER), "horizons": {}}
     frames = []
     for lead in (1, 2):
         frame = holdout_predictions(bundle, features, actuals, lead)

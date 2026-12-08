@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "input" / "raw" / "iem"
 PROCESSED = ROOT / "input" / "processed"
 ZONE = "America/Chicago"
+WEATHER = ("dry", "rainy", "snowy")
 ENDPOINT = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
 FIELDS = ("tmpf", "dwpf", "relh", "mslp", "p01i", "drct", "sknt",
           "skyc1", "skyc2", "skyc3", "skyc4", "wxcodes", "metar")
@@ -208,12 +209,11 @@ def complete_targets(routine, specials, slots, dates, as_of):
     day_cloud = day_sky["mean"].reindex(dates)
     unknown_phase = signals.other_precip | signals.wet_gauge
     conditions = [signals.snow, signals.rain, unknown_phase,
-                  wx_hours < np.ceil(.75 * daily.expected_hours), daily.daylight_cloud_hours < 6,
-                  day_cloud >= .5]
-    daily["weather"] = np.select(conditions, ["snowy", "rainy", "", "", "", "cloudy"], default="sunny")
+                  wx_hours < np.ceil(.75 * daily.expected_hours), daily.daylight_cloud_hours < 6]
+    daily["weather"] = np.select(conditions, ["snowy", "rainy", "", "", ""], default="dry")
     daily["weather_reason"] = np.select(
-        conditions, ["observed_snow", "observed_rain", "unresolved_precipitation",
-                     "insufficient_present_weather", "insufficient_daylight_sky", "dry_cloudy"],
+        [*conditions, day_cloud >= .5], ["observed_snow", "observed_rain", "unresolved_precipitation",
+                                        "insufficient_present_weather", "insufficient_daylight_sky", "dry_cloudy"],
         default="dry_clear")
     open_day = next_start > as_of
     daily.loc[open_day, ["temp_reason", "weather_reason"]] = "day_in_progress"
@@ -262,15 +262,17 @@ def quality_summary(actuals):
                          usable_weather_hours=int(sub.weather_hours.sum()),
                          complete_temp_days=int(sub.temp_f.notna().sum()),
                          unknown_weather_days=int(sub.weather.isna().sum() + counts.get("", 0)),
-                         **{f"{label}_days": int(counts.get(label, 0))
-                            for label in ("sunny", "cloudy", "rainy", "snowy")}))
+                         **{f"{label}_days": int(counts.get(label, 0)) for label in WEATHER}))
     return pd.DataFrame(rows)
 
 
 def save_table(table, path, key, recent=False, replace_since=None):
     if recent and path.exists():
         old = pd.read_csv(path, dtype={key: str}, keep_default_na=False)
-        old = old.loc[old[key] < replace_since]
+        old = old.loc[old[key] < replace_since].copy()
+        if "weather" in old:
+            # Both legacy dry labels had the same coverage requirements.
+            old["weather"] = old["weather"].replace({"sunny": "dry", "cloudy": "dry"})
         table = pd.concat([old, table], ignore_index=True)
     # Text CSV is easy to inspect without optional binary-format dependencies.
     atomic_bytes(path, table.to_csv(index=False, float_format="%.6f", date_format="%Y-%m-%d").encode("utf-8"))

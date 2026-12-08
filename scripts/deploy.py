@@ -72,6 +72,7 @@ def deploy(repo, gh):
             with zipfile.ZipFile(evaluation, "w", zipfile.ZIP_DEFLATED) as archive:
                 paths = [*(ROOT / "output/metrics").glob("*"), *(ROOT / "output/figures").glob("*.png"),
                          ROOT / "output/predictions/test_predictions.csv",
+                         ROOT / "input/processed/features.csv", ROOT / "input/processed/actuals.csv",
                          ROOT / "input/processed/quality.csv", ROOT / "input/processed/nws_daily.csv"]
                 for source in paths:
                     archive.write(source, source.relative_to(ROOT))

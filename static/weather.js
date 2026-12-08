@@ -1,4 +1,4 @@
-import {availableComparison,availableForecast,dailyHours,displayDate,displayErrorMetric,displayTemperature,displayTime,localNow,numeric,results,shiftDay,temperatureGoal,weatherNames} from "./weather-domain.mjs";
+import {availableComparison,availableForecast,dailyHours,displayDate,displayErrorMetric,displayTemperature,displayTime,localNow,matchesWeatherClasses,numeric,results,shiftDay,temperatureGoal,weatherNames} from "./weather-domain.mjs?v=dry-rainy-snowy";
 
 const get=id=>document.getElementById(id);
 const put=(id,value)=>{get(id).textContent=value;};
@@ -6,6 +6,8 @@ const picker=get("pick-date");
 const slider=get("unit-slider");
 const temperatures=new Map();
 const families=["baseline","advanced"];
+const archiveVersion=Object.keys(weatherNames).join("-");
+const groupedNote="This forecast retains its original prediction, with Sunny and Cloudy grouped as Dry and their probabilities added.";
 let unit="F";
 try { if (localStorage.getItem("cmi-temperature-unit")==="C") unit="C"; } catch {}
 
@@ -74,6 +76,7 @@ function drawTomorrow(now,loadError=false) {
   const notices=[];
   if (!f) notices.push("No forecast is available for this date.");
   if (f?.kind==="backtest") notices.push("Historical backtest using archived observations.");
+  if (f?.weather_grouped_from_legacy) notices.push(groupedNote);
   if (f?.lead_days===2 && localNow(now).hour>=20) notices.push("Showing the two-day outlook until the next-day forecast arrives.");
   if (loadError) notices.push(manifest?"Showing the last available data while the connection is unavailable.":"Could not load the forecast data.");
   put("tomorrow-status",notices.join(" "));
@@ -133,7 +136,8 @@ function drawSelection(record,now,message="") {
   const missing="No model comparison is available for this date.";
   const retrospective=comparison?.kind==="backtest";
   const note=retrospective?"Historical backtest using observations available at the forecast cutoff.":"";
-  const messages=[message,comparison?note:(pending?"The next-day model comparison has not arrived.":missing)];
+  const messages=[message,comparison?note:(pending?"The next-day model comparison has not arrived.":missing),
+    comparison?.weather_grouped_from_legacy?groupedNote:""];
   put("archive-status",messages.filter(Boolean).join(" "));
   put("selected-kind",comparison?(retrospective?"Historical backtest":"Published forecast"):"Unavailable");
   for (const family of families) drawFamily(family,comparison?.[family],a);
@@ -159,8 +163,11 @@ function drawSelection(record,now,message="") {
   put("actual-status",notes.join(" · "));
 }
 
-async function readJSON(path) {
-  const response=await fetch("./data/"+path,{cache:"no-store",signal:AbortSignal.timeout(15000)});
+async function readJSON(path,revision) {
+  const url=new URL("./data/"+path,document.baseURI);
+  url.searchParams.set("v",archiveVersion);
+  if (revision) url.searchParams.set("rev",revision);
+  const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
 }
@@ -188,7 +195,7 @@ async function showSelection(now=new Date()) {
     const revision=manifest.updated_at;
     if (!cached) drawSelection(null,now,"Loading the monthly archive…");
     try {
-      const data=await readJSON(month+".json");
+      const data=await readJSON(month+".json",revision);
       if (seq!==requestSequence) return;
       if (!data.days || typeof data.days!=="object") throw new Error("Invalid archive");
       monthCache.set(month,{data,revision});
@@ -208,6 +215,19 @@ async function refresh() {
   put("local-time",displayTime(now));
   try {
     const next=await readJSON("index.json");
+    if (!matchesWeatherClasses(next.weather_classes)) {
+      const message="Waiting for the dry, rainy and snowy archive to update. The page will retry automatically.";
+      picker.disabled=true;
+      manifest=null;
+      monthCache.clear();
+      ++requestSequence;
+      drawTomorrow(now);
+      put("tomorrow-status",message);
+      drawSelection(null,now,message);
+      drawMetrics(null);
+      updateButtons();
+      return;
+    }
     if (!next.start_date || !Array.isArray(next.months) || !Array.isArray(next.forecasts)) throw new Error("Invalid manifest");
     manifest=next;
     now=new Date();

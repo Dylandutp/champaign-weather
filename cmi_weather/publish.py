@@ -16,6 +16,29 @@ FIRST_DAY = date(2026, 1, 1)
 LOCAL = ZoneInfo("America/Chicago")
 
 
+def group_legacy_weather(values):
+    probabilities = values.get("probabilities", {})
+    if "sunny" not in probabilities and "cloudy" not in probabilities:
+        return False
+    values["probabilities"] = {"dry": probabilities["sunny"] + probabilities["cloudy"],
+                               "rainy": probabilities["rainy"], "snowy": probabilities["snowy"]}
+    if values["weather"] in ("sunny", "cloudy"):
+        values["weather"] = "dry"
+    return True
+
+
+def migrate_forecast(entry, families, rebuild_backtests):
+    grouped = entry.get("weather_grouped_from_legacy", False)
+    for values in families:
+        if group_legacy_weather(values):
+            grouped = True
+    if grouped:
+        entry["weather_grouped_from_legacy"] = True
+    # Keep the category that was actually issued even if combining the two
+    # probabilities would have changed the winner. Backtests can be retrained.
+    return not (grouped and rebuild_backtests and entry["kind"] == "backtest")
+
+
 def read_history(directory, *, rebuild_legacy_backtests=False):
     history = {}
     index = directory / "index.json"
@@ -25,6 +48,8 @@ def read_history(directory, *, rebuild_legacy_backtests=False):
             history.update(json.loads((directory / f"{month}.json").read_text(encoding="utf-8"))["days"])
     for record in history.values():
         actual = record["actual"]
+        if actual is not None and actual.get("weather") in ("sunny", "cloudy"):
+            actual["weather"] = "dry"
         if actual is not None and "temp_f" not in actual and "temp_c" in actual:
             value = actual.pop("temp_c")
             actual["temp_f"] = None if value is None else round(value * 1.8 + 32, 6)
@@ -36,8 +61,13 @@ def read_history(directory, *, rebuild_legacy_backtests=False):
                 if rebuild_legacy_backtests and entry["kind"] == "backtest":
                     continue
                 entry["temperature_f"] = round(entry["temperature_c"] * 1.8 + 32, 6)
-            forecasts.append(entry)
+            if migrate_forecast(entry, [entry], rebuild_legacy_backtests):
+                forecasts.append(entry)
         record["forecasts"] = forecasts
+        comparison = record.get("comparison")
+        if comparison and not migrate_forecast(comparison, [comparison["baseline"], comparison["advanced"]],
+                                               rebuild_legacy_backtests):
+            del record["comparison"]
     return history
 
 
@@ -133,8 +163,11 @@ def save_history(history, directory, now, comparison_metrics=None):
         write_json({"days": days}, directory / f"{month}.json")
     index = directory / "index.json"
     if comparison_metrics is None and index.exists():
-        comparison_metrics = json.loads(index.read_text(encoding="utf-8")).get("comparison_metrics")
-    write_json({"start_date": str(FIRST_DAY), "temperature_unit": "F", "updated_at": now.isoformat(),
+        previous = json.loads(index.read_text(encoding="utf-8"))
+        if previous.get("weather_classes") == list(WEATHER):
+            comparison_metrics = previous.get("comparison_metrics")
+    write_json({"start_date": str(FIRST_DAY), "temperature_unit": "F", "weather_classes": list(WEATHER),
+                "updated_at": now.isoformat(),
                 "comparison_metrics": comparison_metrics,
                 "latest_complete_date": max(complete, default=None), "months": sorted(grouped),
                 "forecasts": recent}, index)

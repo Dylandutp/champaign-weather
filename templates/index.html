@@ -1,7 +1,7 @@
 {% macro charts(items) -%}
 <div class="chart-grid">{% for file,title,celsius in items %}
-  <a href="./figures/{{ file|urlencode }}"{% if celsius %} data-figure-f="./figures/{{ file|urlencode }}" data-figure-c="./figures/{{ celsius|urlencode }}"{% endif %} target="_blank" rel="noopener">
-    <img src="./figures/{{ file|urlencode }}" alt="{{ title }}" loading="lazy"><span>{{ title }}</span>
+  <a href="./figures/{{ file|urlencode }}?v={{ asset_version }}"{% if celsius %} data-figure-f="./figures/{{ file|urlencode }}?v={{ asset_version }}" data-figure-c="./figures/{{ celsius|urlencode }}?v={{ asset_version }}"{% endif %} target="_blank" rel="noopener">
+    <img src="./figures/{{ file|urlencode }}?v={{ asset_version }}" alt="{{ title }}" loading="lazy"><span>{{ title }}</span>
   </a>
 {% endfor %}</div>
 {%- endmacro -%}
@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#173f41">
   <title>Daily Forecast | Champaign Weather</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./static/weather.css">
-  <script type="module" src="./static/weather.js"></script>
+  <link rel="stylesheet" href="./static/weather.css?v={{ asset_version }}">
+  <script type="module" src="./static/weather.js?v={{ asset_version }}"></script>
 </head>
 <body>
   <header class="mast">
@@ -44,6 +44,7 @@
         <div id="tomorrow-type" class="large-weather">—</div>
         <h3>Weather probabilities</h3>
         <div id="tomorrow-probs" class="probs"></div>
+        <p class="weather-key">Dry includes sunny and cloudy days without observed precipitation.</p>
         <dl class="facts dark-facts"><div><dt>Forecast issue time</dt><dd id="tomorrow-issue">—</dd></div><div><dt>Observation cutoff</dt><dd id="tomorrow-cutoff">—</dd></div><div><dt>Model version</dt><dd id="tomorrow-model">—</dd></div><div><dt>Last updated</dt><dd id="tomorrow-updated">—</dd></div></dl>
         <p id="tomorrow-status" class="status" role="status"></p>
       </aside>

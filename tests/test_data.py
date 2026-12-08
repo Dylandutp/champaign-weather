@@ -1,9 +1,11 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
 
-from cmi_weather.data import ZONE, build_tables, weather_evidence
+from cmi_weather.data import WEATHER, ZONE, build_tables, quality_summary, save_table, weather_evidence
 
 
 def observations(start, end):
@@ -54,7 +56,8 @@ class ObservationsTests(unittest.TestCase):
                 self.assertEqual(day.expected_hours, expected)
                 self.assertEqual(day.temp_hours, expected)
                 self.assertAlmostEqual(day.temp_f, 50.0)
-                self.assertEqual(day.weather, "cloudy")
+                self.assertEqual(day.weather, "dry")
+                self.assertEqual(day.weather_reason, "dry_cloudy")
                 self.assertEqual(targets.iloc[-1].temp_reason, "day_in_progress")
 
     def test_cutoff_and_specials_are_independent_of_daily_predictors(self):
@@ -88,6 +91,18 @@ class ObservationsTests(unittest.TestCase):
         self.assertEqual(features.loc["2025-05-10", "trace_hours_lag1"], 1)
         self.assertEqual(features.loc["2025-05-10", "precip_mm_lag1"], 0)
 
+    def test_dry_requires_sky_coverage_but_observed_rain_is_sufficient(self):
+        raw = observations("2025-05-01", "2025-05-12")
+        raw["skyc1"] = "M"
+        rainy = raw.valid_utc.eq(pd.Timestamp("2025-05-09 12:53", tz=ZONE))
+        raw.loc[rainy, "metar"] = "KCMI 091753Z -RA BKN020 RMK AO2"
+        as_of = pd.Timestamp("2025-05-12", tz=ZONE).tz_convert("UTC")
+        _, targets, _ = build_tables(raw, raw.iloc[:0], as_of)
+        self.assertEqual(targets.loc["2025-05-09", ["weather", "weather_reason"]].tolist(),
+                         ["rainy", "observed_rain"])
+        self.assertEqual(targets.loc["2025-05-10", ["weather", "weather_reason"]].tolist(),
+                         ["", "insufficient_daylight_sky"])
+
     def test_temperature_rejects_missing_quarter_even_at_75_percent(self):
         raw = observations("2025-06-01", "2025-06-12")
         selected = raw.valid_utc.dt.tz_convert(ZONE).dt.hour < 6
@@ -97,7 +112,31 @@ class ObservationsTests(unittest.TestCase):
         day = targets.loc["2025-06-10"]
         self.assertEqual(day.temp_hours, 18)
         self.assertTrue(pd.isna(day.temp_f))
-        self.assertEqual(day.weather, "sunny")
+        self.assertEqual(day.weather, "dry")
+        self.assertEqual(day.weather_reason, "dry_clear")
+
+    def test_recent_refresh_migrates_old_dry_labels_and_annual_quality(self):
+        days = pd.date_range("2025-12-29", "2026-01-02").strftime("%Y-%m-%d")
+        legacy = pd.DataFrame({
+            "target_date": days, "expected_hours": 24, "temp_hours": 24, "weather_hours": 24, "temp_f": 40,
+            "weather": ["sunny", "cloudy", "", "rainy", "cloudy"],
+            "weather_reason": ["dry_clear", "dry_cloudy", "unresolved_precipitation", "observed_rain", "dry_cloudy"],
+        })
+        replacement = legacy.tail(1).assign(weather="snowy", weather_reason="observed_snow")
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "actuals.csv"
+            legacy.to_csv(path, index=False)
+            for _ in range(2):
+                save_table(replacement, path, "target_date", recent=True, replace_since=days[-1])
+            migrated = pd.read_csv(path, keep_default_na=False)
+        self.assertEqual(migrated.weather.tolist(), ["dry", "dry", "", "rainy", "snowy"])
+        self.assertEqual(migrated.weather_reason.iloc[:2].tolist(), ["dry_clear", "dry_cloudy"])
+        migrated.index = pd.to_datetime(migrated.target_date)
+        quality = quality_summary(migrated).set_index("year")
+        self.assertEqual(WEATHER, ("dry", "rainy", "snowy"))
+        self.assertEqual(quality.loc[2025, ["dry_days", "unknown_weather_days"]].tolist(), [2, 1])
+        self.assertEqual(quality.loc[2026, ["dry_days", "rainy_days", "snowy_days"]].tolist(), [0, 1, 1])
+        self.assertNotIn("cloudy_days", quality.columns)
 
 
 if __name__ == "__main__":

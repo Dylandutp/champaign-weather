@@ -20,7 +20,8 @@ a{color:inherit;text-underline-offset:3px}button:focus-visible,input:focus-visib
 .tomorrow-sky{float:right;position:relative;width:71px;height:67px;margin-top:19px;opacity:.94}
 .tomorrow-sky i{display:none;position:absolute}.tomorrow-sky .sun{width:35px;height:35px;top:3px;right:7px;border-radius:50%;background:#f7ce83;box-shadow:0 0 0 5px #f7ce8323,0 0 0 11px #f7ce8312}
 .tomorrow-sky .cloud{width:53px;height:20px;top:30px;left:8px;background:#d0e2dc;border-radius:20px}.cloud:before,.cloud:after{content:"";position:absolute;border-radius:50%;background:inherit}.cloud:before{width:26px;height:26px;bottom:6px;left:10px}.cloud:after{width:20px;height:20px;bottom:4px;right:3px}
-[data-sky=sunny] .sun,[data-sky=cloudy] .cloud,[data-sky=rainy] .cloud,[data-sky=snowy] .cloud,[data-sky=rainy] .rain,[data-sky=snowy] .snow{display:block}.rain{background:#84b8c9;width:3px;height:9px;top:54px;left:22px;box-shadow:12px 0 #84b8c9,24px 0 #84b8c9;transform:skew(-18deg)}.snow{color:#d0f1f4;left:29px;top:48px;font:normal 19px Georgia,serif}
+[data-sky=dry] .sun,[data-sky=dry] .cloud,[data-sky=rainy] .cloud,[data-sky=snowy] .cloud,[data-sky=rainy] .rain,[data-sky=snowy] .snow{display:block}.rain{background:#84b8c9;width:3px;height:9px;top:54px;left:22px;box-shadow:12px 0 #84b8c9,24px 0 #84b8c9;transform:skew(-18deg)}.snow{color:#d0f1f4;left:29px;top:48px;font:normal 19px Georgia,serif}
+.weather-key{font-size:12px;color:#c9e1d6;margin-top:10px}
 .large-temp,.temp{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.055em;font-variant-numeric:lining-nums tabular-nums;line-height:1.12}.large-temp{margin:15px 0 3px;font-size:clamp(48px,4.7vw,72px)}.large-temp small,.temp small{font-family:Inter,"Segoe UI",sans-serif;letter-spacing:0;vertical-align:top;font-weight:400}.large-temp small{font-size:20px;line-height:1.9}.large-weather{font-size:18px;font-weight:600}
 .tomorrow-card h3{color:#cfe0d8;font-size:12px;letter-spacing:.05em;margin:18px 0 8px}.probs{display:grid;gap:7px}.prob-row{display:grid;align-items:center;grid-template-columns:4em minmax(0,1fr) 2.8em;gap:9px;font-size:12px}.prob-row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:550}.track{display:block;height:5px;border-radius:4px;background:#dbe6df;overflow:hidden}.track i{display:block;height:100%;background:var(--chart);border-radius:inherit;transition:width .2s}.tomorrow-card .track{background:#456e6c}
 .facts{margin:0;display:grid;gap:7px}.facts div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.facts dt{font-size:12px;color:var(--muted);flex-shrink:0}.facts dd{margin:0;text-align:right;font-size:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.dark-facts{margin-top:18px;padding-top:13px;border-top:1px solid #5c817d}.dark-facts dt,.status{color:#c9e1d6}.status{font-size:12px;margin-top:10px}.status:empty,.archive-status:empty,.obs-note:empty{display:none}
@@ -69,6 +70,12 @@ footer{border-top:1px solid var(--stroke);padding-block:15px 24px;display:flex;j
 .model-evaluation tbody th{font-weight:500}
 .model-evaluation .figures{margin-top:12px;padding:9px 0;border-bottom:0}
 .chart-grid a{font-size:12px;text-underline-offset:2px}
+@media(max-width:680px){
+  .tomorrow-card .probs{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+  .tomorrow-card .prob-row{grid-template-columns:1fr auto;gap:4px}
+  .tomorrow-card .prob-row .track{grid-column:1/-1;grid-row:2}
+  .tomorrow-card .prob-row b{grid-column:2;grid-row:1}
+}
 @media(min-width:681px) and (max-width:995px), (max-width:575px){
   .panels{grid-template-columns:repeat(2,minmax(0,1fr))}
   .actual-panel{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start}

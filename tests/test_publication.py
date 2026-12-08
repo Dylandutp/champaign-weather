@@ -13,14 +13,14 @@ from cmi_weather.publish import read_history, save_history, snapshot
 class Publication(TestCase):
     def test_forecast_survives_retry_while_actuals_can_be_corrected(self):
         features = pd.DataFrame({"issue_date": ["2026-03-07", "2026-03-08"]})
-        actuals = pd.DataFrame([dict(target_date="2026-03-07", temp_f=39.2, weather="sunny",
+        actuals = pd.DataFrame([dict(target_date="2026-03-07", temp_f=39.2, weather="dry",
                                      temp_reason="ok", weather_reason="dry_clear",
                                      temp_hours=24, expected_hours=24)])
         now = datetime(2026, 3, 9, 1, 5, tzinfo=timezone.utc)
         def predict(bundle, selected, lead, family=None):
             return pd.DataFrame([dict(issue_date=issue, target_date=str((pd.Timestamp(issue)+pd.Timedelta(days=lead)).date()),
-                                      last_observation_utc="2026-03-08T23:53Z", temp_f=39.6 if family=="baseline" else 42.8, weather="sunny",
-                                      model_version="v1", p_sunny=1., p_cloudy=0., p_rainy=0., p_snowy=0.)
+                                      last_observation_utc="2026-03-08T23:53Z", temp_f=39.6 if family=="baseline" else 42.8, weather="dry",
+                                      model_version="v1", p_dry=1., p_rainy=0., p_snowy=0.)
                                  for issue in selected.issue_date])
         with patch("cmi_weather.publish.forecast", side_effect=predict):
             # A previously issued forecast remains intact when both research
@@ -66,3 +66,28 @@ class Publication(TestCase):
             migrated = read_history(folder, rebuild_legacy_backtests=True)["2026-03-07"]
             self.assertEqual(migrated["actual"]["temp_f"], 32.0)
             self.assertEqual(migrated["forecasts"], [{**original, "temperature_f": 50.0}])
+
+    def test_weather_migration_preserves_live_calls_and_rebuilds_backtests(self):
+        probabilities = {"sunny": .33, "cloudy": .24, "rainy": .40, "snowy": .03}
+        values = {"weather": "rainy", "probabilities": probabilities, "temperature_f": 50.}
+        live = {**values, "kind": "live", "model_version": "issued", "published_at": "2026-03-06T20:05:00-06:00"}
+        comparison = {"kind": "live", "baseline": values, "advanced": {**values, "weather": "sunny"}}
+        record = {"actual": {"weather": "cloudy"}, "comparison": comparison,
+                  "forecasts": [live, {**live, "kind": "backtest"}]}
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "index.json").write_text(json.dumps({"months": ["2026-03"]}))
+            (folder / "2026-03.json").write_text(json.dumps({"days": {"2026-03-07": record,
+                "2026-03-08": {**record, "comparison": {**comparison, "kind": "backtest"}}}}))
+            result = read_history(folder, rebuild_legacy_backtests=True)
+            updated = result["2026-03-07"]
+            self.assertEqual(updated["actual"]["weather"], "dry")
+            issued, = updated["forecasts"]
+            self.assertTrue(issued["weather_grouped_from_legacy"])
+            self.assertEqual(issued["weather"], "rainy")
+            self.assertEqual(issued["model_version"], "issued")
+            self.assertEqual(issued["published_at"], live["published_at"])
+            self.assertAlmostEqual(issued["probabilities"]["dry"], .57)
+            self.assertEqual(updated["comparison"]["advanced"]["weather"], "dry")
+            self.assertEqual(updated["comparison"]["baseline"]["weather"], "rainy")
+            self.assertNotIn("comparison", result["2026-03-08"])

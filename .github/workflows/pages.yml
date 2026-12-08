@@ -43,6 +43,10 @@ jobs:
           printf '%s  %s\n' "$(jq -r .evaluation_sha256 .github/model.json)" "$RUNNER_TEMP/evaluation.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/evaluation.zip" 'output/metrics/proposal_comparison.json' 'output/figures/*.png'
           cp -r state/web output/predictions/web
+          if ! jq -e '.weather_classes == ["dry", "rainy", "snowy"]' state/web/index.json > /dev/null; then
+            unzip -q "$RUNNER_TEMP/evaluation.zip" 'input/processed/features.csv' 'input/processed/actuals.csv'
+            python -m cmi_weather.publish --bootstrap
+          fi
       - name: Refresh observations and predictions
         run: |
           python -m cmi_weather.data --recent

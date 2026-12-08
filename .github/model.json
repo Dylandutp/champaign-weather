@@ -1,7 +1,7 @@
 {
-  "tag": "cmi-f-01f8d27bc92e1b72-mae-5f",
-  "sha256": "b99d4b3148be12c04d02202cdd59b13791a15a30bf4359586011ac5f5ecc8def",
-  "metadata_sha256": "4484c3505f01ec3f7d75135484c07096fdb4616b9bfc65d08c448033bc84afdc",
-  "evaluation_sha256": "2195f74fa626cae931cba0cd872736b65c8a337779746021094d63d02a89c467",
-  "assets_commit": "829fc871db10ddcbeaeda7bf750fd34410796fee"
+  "tag": "cmi-f-3552f7cbb4da10b8-three-classes",
+  "sha256": "a9672bf0de1a9b613d286a7dc144469c63516c85475f6cf0106f0e25d73328f2",
+  "metadata_sha256": "3b82647d302cdf25ca09739d95adad5096a45a215038b2d15049540b49a3496a",
+  "evaluation_sha256": "dfa15054363bfe4abab1d0577ea6e2603c14e950e0f2242375420b6b09351edf",
+  "assets_commit": "c4180ab741ee9a0f60de90a8b5572b6f893fb4d6"
 }

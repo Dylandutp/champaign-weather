@@ -20,12 +20,13 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
+from .data import WEATHER
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "input" / "processed"
 OUTPUT = ROOT / "output"
 BUNDLE = OUTPUT / "models" / "bundle.joblib"
-WEATHER = ("sunny", "cloudy", "rainy", "snowy")
 VALIDATION_YEARS = (2023, 2024, 2025)
 HOLDOUT_START = "2026-01-01"
 HOLDOUT_END = "2026-11-29"
@@ -65,6 +66,7 @@ def load_tables(directory: Path = PROCESSED):
     actuals = check_dates(pd.read_csv(directory / "actuals.csv"), "target_date")
     if not {"temp_f_latest", "dew_f_latest"}.issubset(features) or "temp_f" not in actuals:
         raise ValueError("Rebuild the processed observation tables with native Fahrenheit temperatures.")
+    actuals["weather"] = actuals["weather"].replace({"sunny": "dry", "cloudy": "dry"})
     invalid = set(actuals["weather"].dropna()).difference(WEATHER)
     if invalid:
         raise ValueError(f"Unrecognized weather labels: {sorted(invalid)}")
@@ -136,7 +138,7 @@ def fit_model(pipe, x, y, task):
 
 def fit_bundle(features, actuals):
     bundle = {"version": "", "station": "CMI", "timezone": "America/Chicago",
-              "temperature_unit": "F", "sklearn_version": sklearn.__version__,
+              "temperature_unit": "F", "weather_labels": list(WEATHER), "sklearn_version": sklearn.__version__,
               "family_candidates": FAMILY_CANDIDATES, "candidate_models": {}, "models": {}, "metadata": {}}
     scores, validation_predictions = [], []
     digest = hashlib.sha256(Path(__file__).read_text(encoding="utf-8").encode("utf-8"))
@@ -216,11 +218,17 @@ def train():
     print(f"Saved {bundle['version']} ({BUNDLE.stat().st_size:,} bytes).")
 
 
+def check_bundle_schema(bundle):
+    if bundle.get("temperature_unit") != "F":
+        raise ValueError("Load a native Fahrenheit model bundle or retrain with train.py.")
+    if bundle.get("weather_labels") != list(WEATHER):
+        raise ValueError(f"Load a model trained on {', '.join(WEATHER)} or retrain with train.py.")
+
+
 def load_bundle(path: Path = BUNDLE):
     # Only load a local, trusted training artifact or the pinned project release.
     bundle = joblib.load(path)
-    if bundle.get("temperature_unit") != "F":
-        raise ValueError("Load a native Fahrenheit model bundle or retrain with train.py.")
+    check_bundle_schema(bundle)
     if bundle["sklearn_version"] != sklearn.__version__:
         raise ValueError(f"Model requires scikit-learn {bundle['sklearn_version']}; "
                          f"this runtime has {sklearn.__version__}.")
@@ -229,8 +237,7 @@ def load_bundle(path: Path = BUNDLE):
 
 def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int, family: str | None = None) -> pd.DataFrame:
     """Use the validation winners by default, or the named baseline or advanced family."""
-    if bundle.get("temperature_unit") != "F":
-        raise ValueError("Forecasts require a native Fahrenheit model bundle.")
+    check_bundle_schema(bundle)
     data = horizon_frame(features_dataframe, lead_days)
     meta = bundle["metadata"][lead_days]
     trained_through = max(meta[t]["train_last_target"] for t in TARGETS)
@@ -246,6 +253,9 @@ def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int, family: s
             raise ValueError("This bundle contains only the selected models. Retrain to compare families.")
         models = {task: bundle["candidate_models"][lead_days][name]
                   for task, name in bundle["family_candidates"][family].items()}
+    classifier = models["weather"]
+    if sorted(classifier.classes_) != sorted(WEATHER):
+        raise ValueError("Classifier classes disagree with the model bundle's weather labels.")
     result = data[["issue_date", "target_date", "last_observation_utc"]].copy()
     result["lead_days"], result["model_version"] = lead_days, bundle["version"]
     if data.empty:
@@ -253,10 +263,11 @@ def forecast(bundle, features_dataframe: pd.DataFrame, lead_days: int, family: s
             result[col] = pd.Series(dtype="object" if col == "weather" else "float64")
         return result
     result["temp_f"] = models["temperature"].predict(X)
-    probability = pd.DataFrame(models["weather"].predict_proba(X), columns=models["weather"].classes_)
+    probability = pd.DataFrame(classifier.predict_proba(X), columns=classifier.classes_)
     result["weather"] = probability.idxmax(axis=1)
     for category in WEATHER:
         result[f"p_{category}"] = probability[category]
-    if not np.isfinite(result["temp_f"]).all() or not np.allclose(probability.sum(axis=1), 1):
+    if (not np.isfinite(result["temp_f"]).all() or not probability.ge(0).all().all()
+            or not np.allclose(probability.to_numpy().sum(axis=1), 1)):
         raise ValueError("Invalid numeric forecast.")
     return result

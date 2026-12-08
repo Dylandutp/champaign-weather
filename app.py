@@ -9,15 +9,17 @@ from shutil import copy2
 from flask import Flask, render_template, send_from_directory
 
 ROOT = Path(__file__).resolve().parent
+WEATHER_CLASSES = ("dry", "rainy", "snowy")
+ASSET_VERSION = "-".join(WEATHER_CLASSES)
 FIGURE_LABELS = {
     "temperature_timeseries.png": "Predicted and observed daily mean temperature",
     "temperature_mae.png": "Mean absolute error for the model, persistence and NWS",
-    "weather_confusion_matrix.png": "Confusion matrix for sunny, cloudy, rainy and snowy days",
+    "weather_confusion_matrix.png": "Confusion matrix for dry, rainy and snowy days",
     "weather_class_scores.png": "Precision, recall and F1 by weather category",
 }
 COMPARISON_FIGURES = {
     "proposal_temperature.png": "Temperature MAE and RMSE by model family",
-    "proposal_weather.png": "Macro-F1 and F1 for each weather category",
+    "proposal_weather.png": "Macro-F1 and F1 for dry, rainy and snowy days",
 }
 CELSIUS_FIGURES = {
     "temperature_timeseries.png": "temperature_timeseries_c.png",
@@ -51,6 +53,7 @@ def create_app(*, data_dir=None, figures_dir=None):
                     if (app.config["FIGURES"] / name).is_file()]
         return render_template(
             "index.html",
+            asset_version=ASSET_VERSION,
             families=MODEL_FAMILIES,
             figures=available_figures(FIGURE_LABELS),
             comparison_figures=available_figures(COMPARISON_FIGURES),
@@ -70,6 +73,11 @@ def create_app(*, data_dir=None, figures_dir=None):
 def export_site(app, target):
     data_dir = app.config["WEB_DATA"]
     index = json.loads((data_dir / "index.json").read_text(encoding="utf-8"))
+    classes = index.get("weather_classes")
+    if not isinstance(classes, list) or len(classes) != len(WEATHER_CLASSES) or not all(
+        label in classes for label in WEATHER_CLASSES
+    ):
+        raise ValueError("Export requires a dry, rainy and snowy weather archive.")
     months = index["months"]
     if not isinstance(months, list) or not all(
         isinstance(m, str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", m) for m in months

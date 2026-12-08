@@ -1,4 +1,8 @@
-export const weatherNames = {sunny:"Sunny", cloudy:"Cloudy", rainy:"Rainy", snowy:"Snowy"};
+export const weatherNames = {dry:"Dry", rainy:"Rainy", snowy:"Snowy"};
+export function matchesWeatherClasses(classes) {
+  const keys=Object.keys(weatherNames);
+  return Array.isArray(classes) && classes.length===keys.length && keys.every(key=>classes.includes(key));
+}
 const zone = "America/Chicago";
 const localParts = new Intl.DateTimeFormat("en-US", {
   timeZone:zone, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", hourCycle:"h23"

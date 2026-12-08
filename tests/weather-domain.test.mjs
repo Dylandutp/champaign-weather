@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {availableComparison,availableForecast,dailyHours,displayErrorMetric,displayTemperature,localNow,shiftDay,results,temperatureGoal} from "../static/weather-domain.mjs";
+import {availableComparison,availableForecast,dailyHours,displayErrorMetric,displayTemperature,localNow,matchesWeatherClasses,shiftDay,results,temperatureGoal,weatherNames} from "../static/weather-domain.mjs";
 
 const preliminary={lead_days:2,kind:"live",issue_time:"2026-12-08T02:00:00Z",published_at:"2026-12-08T02:06:00Z"};
 const official={lead_days:1,kind:"live",issue_time:"2026-12-09T02:00:00Z",published_at:"2026-12-09T02:09:00Z"};
@@ -37,7 +37,7 @@ test("unit switching uses the freezing-point offset only for absolute temperatur
 });
 
 test("historical comparisons preserve both families and the operational release separately",()=>{
-  const baseline={temperature_f:33,weather:"rainy"}, advanced={temperature_f:40,weather:"sunny"};
+  const baseline={temperature_f:33,weather:"rainy"}, advanced={temperature_f:40,weather:"dry"};
   const comparison={...official,baseline,advanced};
   const entry={...record,comparison};
   const before=new Date("2026-12-09T02:08:00Z"), after=new Date("2026-12-09T02:10:00Z");
@@ -45,12 +45,21 @@ test("historical comparisons preserve both families and the operational release 
   assert.equal(availableComparison(entry,before),null);
   assert.equal(availableComparison(entry,after),comparison);
   assert.equal(availableForecast(entry,after,true),official);
-  const truth={temp_f:38,weather:"sunny"};
+  const truth={temp_f:38,weather:"dry"};
   assert.deepEqual(results(comparison.baseline,truth),{diff:-5,matched:false});
   assert.deepEqual(results(comparison.advanced,truth),{diff:2,matched:true});
   assert.equal(availableComparison({...record,comparison:{...comparison,lead_days:2}},after),null);
   const retrospective={...comparison,kind:"backtest",published_at:null};
   assert.equal(availableComparison({...record,comparison:retrospective},after),retrospective);
+});
+
+test("the calendar and tomorrow use the three-category archive",()=>{
+  assert.deepEqual(weatherNames,{dry:"Dry",rainy:"Rainy",snowy:"Snowy"});
+  assert.equal(matchesWeatherClasses(["dry","rainy","snowy"]),true);
+  assert.equal(matchesWeatherClasses(["sunny","cloudy","rainy","snowy"]),false);
+  assert.equal(matchesWeatherClasses(undefined),false);
+  assert.deepEqual(results({weather:"dry"},{weather:"dry"}),{diff:null,matched:true});
+  assert.deepEqual(results({weather:"rainy"},{weather:"sunny"}),{diff:null,matched:null});
 });
 
 test("held-out MAE goal uses interval units and each family's published decision",()=>{
