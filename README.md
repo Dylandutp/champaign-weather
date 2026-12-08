@@ -1,0 +1,113 @@
+# Champaign 明日氣溫與天氣預測
+
+預測伊利諾州 Champaign 附近 Willard Airport（CMI／KCMI）的次日平均氣溫（°C）與晴、陰、雨、雪四類天氣。網站使用同一份 Flask 樣板，本機可啟動 Flask，GitHub Pages 則提供預先產生的頁面、圖表與預測紀錄。[預測網站](https://dylandutp.github.io/champaign-weather/) · [原始碼](https://github.com/Dylandutp/champaign-weather) · [發布紀錄](https://github.com/Dylandutp/champaign-weather/actions/workflows/pages.yml)
+
+**使用日曆**選擇目標日期，可並排檢視該日的預測與機場實測。歷史查詢自 2026-01-01 起，觀測不足的欄位會保留原因。**明日預測**獨立顯示 Champaign 當地的明日結果。當日晚間正式預報尚未發布時，可先查看前一晚針對同一日期發出的兩天期初估。歷史重建與實際發布的預報會分別標示。
+
+## 安裝與開啟
+
+以下指令使用 Windows PowerShell、Git 與 Python 3.10。macOS／Linux 建立相同的虛擬環境後，以 `source .venv/bin/activate` 啟用。
+
+```powershell
+git clone https://github.com/Dylandutp/champaign-weather.git
+cd champaign-weather
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+若只想查看已發布的預測，可從 `weather-data` 分支還原網站資料。在剛複製的專案根目錄執行下列指令，再開啟 [本機網站](http://127.0.0.1:5000/)。
+
+```powershell
+git worktree add --detach tmp/published origin/weather-data
+New-Item -ItemType Directory -Force output/predictions/web, output/figures | Out-Null
+Copy-Item tmp/published/web/*.json output/predictions/web/
+Copy-Item tmp/published/figures/*.png output/figures/
+python app.py
+```
+
+## 從原始觀測訓練與測試
+
+在已啟用的虛擬環境中依序執行。首次下載涵蓋約二十年的氣象觀測。NWS 歷史預報另按日期下載，已有同版本的 `evaluation.zip` 時，可以使用其中的 `input/processed/nws_daily.csv` 省略 NWS 下載步驟。
+
+```powershell
+python -m cmi_weather.data
+python train.py
+python -m cmi_weather.nws --workers 3
+python test.py
+python -m cmi_weather.publish --bootstrap
+python app.py export
+python app.py
+```
+
+| 指令 | 產物與用途 |
+| --- | --- |
+| `python -m cmi_weather.data` | 取得 IEM 例行與特殊觀測，在 `input/processed/` 建立特徵、每日實測、逐時氣溫與年度完整度表。已有年度原始檔時可加 `--cached` 離線重建。 |
+| `python train.py` | 分別訓練兩種預報天數的溫度與天氣模型，在 `output/models/` 寫入模型與訓練資訊，在 `output/metrics/` 保存驗證結果。 |
+| `python -m cmi_weather.nws --workers 3` | 擷取 2025-01-01 至 2026-11-29 的 NWS 預報，按 CMI 有效觀測時刻配對並計算日均溫。 |
+| `python test.py` | 在固定的 2026 測試期產生逐日預測、評估摘要，以及溫度時間序列、MAE 比較、混淆矩陣與各類別分數四張 PNG。 |
+| `python -m cmi_weather.publish --bootstrap` | 依當時可見的觀測初始化日曆歷史。正式發布後會保留各日期、預報天數的第一筆預測。 |
+| `python app.py export` | 匯出 `output/site/`，可由靜態伺服器提供網站。 |
+
+需要檢查資料規則與網站行為時，執行 `python -m pytest -q -s tests`。安裝 Node.js 後可另執行 `node --test tests/weather-domain.test.mjs`。使用相同 Python 環境開啟 `notebooks/weather_analysis.ipynb`，可檢視產出的資料與分析。
+
+## 資料、特徵與標籤
+
+主要資料由 Iowa Environmental Mesonet（IEM）的 ASOS/METAR 封存提供，使用站號 CMI，觀測時間轉成 `America/Chicago` 的當地日期。每次預報的名義發布時間為當地 20:00，只使用截至 19:45 的當日觀測及前七個完整日的資料。輸入包含氣溫、相對濕度、露點、降水量、氣壓、風速、風向分量、雲況、有效小時數及目標日期的週期性季節特徵。[IEM ASOS 下載入口](https://mesonet.agron.iastate.edu/request/download.phtml)
+
+- **氣溫**使用每個有效小時一筆例行觀測計算日平均。有效溫度小時數須達當地日長的 75%，且四個六小時區間各有觀測。夏令時間轉換日按 23 或 25 小時計算。
+- **天氣**優先採用例行或特殊觀測中的降雪，其次採用降雨。純乾日需要至少 75% 的小時可判讀天氣，且當地 08:00 至 15:59 至少六個小時可判讀雲況。其中至少一半呈 BKN／OVC 歸為陰，其餘歸為晴。只有雨量而無法辨認降水型態，或覆蓋不足時，保留未知。
+- **預測可用性**要求前七日中至少四日具合格均溫，且最新例行觀測距發布時間不超過四小時。氣溫與天氣實測各有獨立門檻，因此兩項測試的有效天數可能不同。
+
+以完整的 2025 年為例，8,760 個應有小時中有 8,472 個氣溫觀測，345 天可計算合格日均溫。天氣標籤共 332 天，分為晴 175 天、陰 30 天、雨 95 天、雪 32 天，另外 33 天無法判定。各年度數值可在 `input/processed/quality.csv` 查詢。
+
+## 驗證設計與結果
+
+使用 2006 至 2025 年的開發資料，依序以 2023、2024、2025 為驗證年，訓練集隨時間擴增。各折只使用首筆驗證預報發出之前已完成的標籤。迴歸比較線性迴歸與隨機森林，分類比較邏輯斯迴歸與隨機森林。四個最終任務均選出隨機森林。固定測試期為 2026-01-01 至 2026-11-29，共 333 個目標日。
+
+| 預報 | 有效溫度天數 | MAE（°C） | RMSE（°C） | 有效天氣天數 | Macro-F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 隔日正式預報（+1） | 321 | 2.095 | 2.923 | 306 | 0.452 |
+| 兩天期初估（+2） | 320 | 3.147 | 4.272 | 305 | 0.366 |
+
+專案的主要溫度門檻為隔日 MAE 小於 3 °C，這次測試達標。天氣分類的 Macro-F1 對四類等權，隔日結果低於 0.70 的參考目標。測試中 97 個雨日預測出 71 天（召回率 73.2%、F2 0.687），20 個雪日預測出 10 天（50.0%、F2 0.467），36 個陰天僅預測出 2 天（5.6%）。F2 補充呈現較重視漏報的評估觀點。門檻記錄在 `config.toml`。
+
+在同一組 321 個測試日，以相同觀測時刻計算均溫，隔日模型 MAE 為 2.095 °C，以最新完整日均溫延續預測為 3.890 °C，NWS 為 0.831 °C。NWS 基準採用 20:00 以前已發出的美國本土 5 公里 NDFD 格點預報，在 CMI 所在格點將三小時預報線性內插至實測時刻。站點的機場觀測與格點覆蓋的空間範圍不同。歷史 IEM 檔使用觀測時間近似可取得時間，遲報和日後修訂可能影響歷史重建。[NOAA NDFD 公開封存](https://registry.opendata.aws/noaa-ndfd/)
+
+## 還原發布版模型與評估檔
+
+每個發布版提供 `bundle.joblib`、`metadata.json` 和 `evaluation.zip`。後者含測試摘要、驗證結果、逐日預測、圖表、完整度表與 NWS 配對表。以下使用 GitHub CLI 下載專案鎖定的版本，並驗證模型雜湊。也可從發布頁取得相同檔案。[模型與評估下載](https://github.com/Dylandutp/champaign-weather/releases)
+
+```powershell
+$pin = Get-Content .github/model.json -Raw | ConvertFrom-Json
+New-Item -ItemType Directory -Force output/models, tmp/release | Out-Null
+gh release download $pin.tag --repo Dylandutp/champaign-weather --pattern bundle.joblib --pattern metadata.json --dir output/models
+$digest = (Get-FileHash output/models/bundle.joblib -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($digest -ne $pin.sha256) { throw "模型 SHA-256 不符" }
+gh release download $pin.tag --repo Dylandutp/champaign-weather --pattern evaluation.zip --dir tmp/release
+Expand-Archive -LiteralPath tmp/release/evaluation.zip -DestinationPath . -Force
+```
+
+還原網站資料與模型後，執行 `python -m cmi_weather.data --recent`、`python -m cmi_weather.publish`、`python app.py export` 即可更新預測與近期實測。若要重新計算整段固定測試期，請先執行完整的 `python -m cmi_weather.data`，再執行 `python test.py`。
+
+## 專案結構與部署
+
+```text
+app.py                        Flask 入口與靜態匯出
+train.py / test.py            訓練與固定測試期評估
+cmi_weather/                  資料整理、模型、NWS 配對、預報保存
+templates/ / static/          網站樣板、樣式與日曆互動
+input/raw/                    IEM 原始觀測、NWS 站點預報快取
+input/processed/              特徵、每日實測、逐時氣溫、完整度與 NWS 配對
+output/models/                模型與訓練資訊
+output/metrics/               驗證 CSV、test_summary.json
+output/predictions/           test_predictions.csv、web/ 每月 JSON
+output/figures/ / output/site/ 評估圖表與可部署網站
+notebooks/ / tests/           資料分析與自動測試
+scripts/deploy.py             GitHub 初次部署
+.github/                      鎖定模型版本、測試與 Pages 工作流程
+```
+
+首次部署由儲存庫擁有者執行。先完成訓練、評估與日曆初始化，確認 `.github/model.json` 的 tag 與 SHA-256 對應欲發布的模型，將專案變更提交並登入 GitHub CLI。執行 `python scripts/deploy.py --repo Dylandutp/champaign-weather` 會推送程式碼至 `main`、初始化 `weather-data`、建立模型 Release、設定 Pages 並觸發首次發布。部署自己的複本時，將參數換成自己的帳號與儲存庫名稱，並確認 Git 的 `origin` 指向該儲存庫。
+
+後續由 GitHub Actions 依 Champaign 當地時間每日 06:15、20:05、20:35 更新。工作流程會載入鎖定版本的模型、抓取近期觀測、補齊預測並更新近三個已結束日期的實測，然後部署靜態網站。排程可能延遲，可在網站查看發布時間，亦可從 Actions 手動執行 `Refresh Champaign forecasts`。[查看工作流程](https://github.com/Dylandutp/champaign-weather/actions/workflows/pages.yml)

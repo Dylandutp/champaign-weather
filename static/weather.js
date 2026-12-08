@@ -75,6 +75,7 @@ function drawSelection(record,now,message="") {
   put("selected-weather",weather(f?.weather));
   paintProbabilities("selected-probs",f?.probabilities);
   put("selected-issued",displayTime(f?.issue_time));
+  put("selected-published",f?.kind==="backtest"?"歷史重建":displayTime(f?.published_at));
   put("selected-cutoff",displayTime(f?.observation_cutoff));
   put("selected-last-ob",displayTime(f?.last_observation_utc));
   put("selected-model",f?.model_version??"—");
