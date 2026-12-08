@@ -10,10 +10,10 @@ from flask import Flask, render_template, send_from_directory
 
 ROOT = Path(__file__).resolve().parent
 FIGURE_LABELS = {
-    "temperature_timeseries.png": "逐日氣溫預測與實測",
-    "temperature_mae.png": "各模型及 NWS 的氣溫誤差",
-    "weather_confusion_matrix.png": "四類天氣混淆矩陣",
-    "weather_class_scores.png": "各類天氣預測表現",
+    "temperature_timeseries.png": "Predicted and observed daily mean temperature",
+    "temperature_mae.png": "Mean absolute error for the model, persistence and NWS",
+    "weather_confusion_matrix.png": "Confusion matrix for sunny, cloudy, rainy and snowy days",
+    "weather_class_scores.png": "Precision, recall and F1 by weather category",
 }
 
 

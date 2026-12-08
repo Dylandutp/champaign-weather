@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en-US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#173f41">
-  <title>Champaign Weather · 香檳天氣預報</title>
+  <title>Daily Forecast | Champaign Weather</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./static/weather.css">
   <script type="module" src="./static/weather.js"></script>
@@ -12,53 +12,53 @@
 <body>
   <header class="mast">
     <div class="mast-inner">
-      <a href="./" class="brand" aria-label="Champaign Weather 首頁"><span class="logo" aria-hidden="true">☀</span>Champaign Weather</a>
+      <a href="./" class="brand" aria-label="Champaign Weather home"><span class="logo" aria-hidden="true">☀</span>Champaign Weather</a>
       <div class="station"><span class="station-dot"></span>Willard Airport <b>CMI</b></div>
     </div>
   </header>
   <main>
     <div class="title-block">
-      <div><div class="eyebrow">CHAMPAIGN, ILLINOIS</div><h1>香檳天氣預報</h1></div>
-      <div class="clock"><span>測站當地時間</span><time id="local-time">—</time></div>
+      <div><div class="eyebrow">CHAMPAIGN, ILLINOIS</div><h1>Daily weather forecast</h1></div>
+      <div class="clock"><span>Champaign local time</span><time id="local-time">—</time></div>
     </div>
     <div class="layout">
       <aside class="tomorrow-card" aria-labelledby="tomorrow-heading">
-        <div class="top-line"><div class="eyebrow">NEXT DAY</div><span id="version" class="pill">讀取中</span></div>
-        <h2 id="tomorrow-heading">明日預報</h2><div id="tomorrow-date" class="subtle">—</div>
+        <div class="top-line"><div class="eyebrow">WILLARD AIRPORT</div><span id="version" class="pill">Loading</span></div>
+        <h2 id="tomorrow-heading">Tomorrow’s forecast</h2><div id="tomorrow-date" class="subtle">—</div>
         <div class="tomorrow-sky" id="tomorrow-sky" data-sky="none" aria-hidden="true"><i class="sun"></i><i class="cloud"></i><i class="rain"></i><i class="snow">✻</i></div>
-        <span class="subtle">預測日均溫</span><div class="large-temp"><span id="tomorrow-temp">—</span><small>°C</small></div>
+        <span class="subtle">Predicted daily mean</span><div class="large-temp"><span id="tomorrow-temp">—</span><small>°C</small></div>
         <div id="tomorrow-type" class="large-weather">—</div>
-        <h3>各類天氣機率</h3>
+        <h3>Weather probabilities</h3>
         <div id="tomorrow-probs" class="probs"></div>
-        <dl class="facts dark-facts"><div><dt>預報時間</dt><dd id="tomorrow-issue">—</dd></div><div><dt>資料截止</dt><dd id="tomorrow-cutoff">—</dd></div><div><dt>版本</dt><dd id="tomorrow-model">—</dd></div><div><dt>資料更新</dt><dd id="tomorrow-updated">—</dd></div></dl>
+        <dl class="facts dark-facts"><div><dt>Forecast issue time</dt><dd id="tomorrow-issue">—</dd></div><div><dt>Observation cutoff</dt><dd id="tomorrow-cutoff">—</dd></div><div><dt>Model version</dt><dd id="tomorrow-model">—</dd></div><div><dt>Last updated</dt><dd id="tomorrow-updated">—</dd></div></dl>
         <p id="tomorrow-status" class="status" role="status"></p>
       </aside>
       <section class="comparison" aria-labelledby="compare-heading">
-        <div class="section-head"><div><div class="eyebrow">DAILY ARCHIVE</div><h2 id="compare-heading">預報與實測</h2></div>
-          <div class="calendar"><label for="pick-date">查詢目標日期</label><div class="calendar-controls"><button type="button" id="prev-date" aria-label="前一天">‹</button><input type="date" id="pick-date" min="2026-01-01" disabled><button type="button" id="next-date" aria-label="後一天">›</button></div></div>
+        <div class="section-head"><div><div class="eyebrow">DAILY ARCHIVE</div><h2 id="compare-heading">Forecast and observations</h2></div>
+          <div class="calendar"><label for="pick-date">Forecast date</label><div class="calendar-controls"><button type="button" id="prev-date" aria-label="Previous day">‹</button><input type="date" id="pick-date" min="2026-01-01" disabled><button type="button" id="next-date" aria-label="Next day">›</button></div></div>
         </div>
         <p id="archive-status" class="archive-status" role="status"></p>
         <div class="panels">
-          <article class="measure-panel forecast-panel"><div class="panel-title"><h3>當時的預測</h3><span id="selected-kind" class="tag">—</span></div>
-            <span class="caption">預測日均溫</span><div class="temp"><span id="selected-temp">—</span><small>°C</small></div>
+          <article class="measure-panel forecast-panel"><div class="panel-title"><h3>Forecast</h3><span id="selected-kind" class="tag">—</span></div>
+            <span class="caption">Predicted daily mean</span><div class="temp"><span id="selected-temp">—</span><small>°C</small></div>
             <div class="wx" id="selected-weather">—</div>
             <div id="selected-probs" class="probs"></div>
-            <dl class="facts"><div><dt>預報時間</dt><dd id="selected-issued">—</dd></div><div><dt>實際發布時間</dt><dd id="selected-published">—</dd></div><div><dt>觀測截止</dt><dd id="selected-cutoff">—</dd></div><div><dt>最後有效觀測</dt><dd id="selected-last-ob">—</dd></div><div><dt>模型版本</dt><dd id="selected-model">—</dd></div></dl>
+            <dl class="facts"><div><dt>Forecast issue time</dt><dd id="selected-issued">—</dd></div><div><dt>Published</dt><dd id="selected-published">—</dd></div><div><dt>Observation cutoff</dt><dd id="selected-cutoff">—</dd></div><div><dt>Last observation</dt><dd id="selected-last-ob">—</dd></div><div><dt>Model version</dt><dd id="selected-model">—</dd></div></dl>
           </article>
-          <article class="measure-panel actual-panel"><div class="panel-title"><h3>當日實測</h3><span id="obs-tag" class="tag">—</span></div>
-            <span class="caption">實測日均溫</span><div class="temp"><span id="actual-temp">—</span><small>°C</small></div>
+          <article class="measure-panel actual-panel"><div class="panel-title"><h3>Observed</h3><span id="obs-tag" class="tag">—</span></div>
+            <span class="caption">Observed daily mean</span><div class="temp"><span id="actual-temp">—</span><small>°C</small></div>
             <div class="wx" id="actual-weather">—</div>
-            <div class="coverage"><div><span>氣溫觀測涵蓋率</span><b id="coverage-value">—</b></div><span class="track"><i id="coverage-bar"></i></span></div>
-            <dl class="facts obs-facts"><div><dt>有效氣溫觀測</dt><dd id="actual-hours">—</dd></div><div><dt>測站</dt><dd>CMI · Willard Airport</dd></div></dl>
+            <div class="coverage"><div><span>Temperature coverage</span><b id="coverage-value">—</b></div><span class="track"><i id="coverage-bar"></i></span></div>
+            <dl class="facts obs-facts"><div><dt>Hours observed</dt><dd id="actual-hours">—</dd></div><div><dt>Station</dt><dd>CMI · Willard Airport</dd></div></dl>
             <p id="actual-status" class="obs-note" role="status"></p>
           </article>
         </div>
-        <div class="result-strip"><div><span>溫差 <small>預測 − 實測</small></span><strong id="delta">—</strong></div><div><span>天氣分類</span><strong id="match">—</strong></div></div>
-        {% if figures %}<details class="figures"><summary>測試集圖表 <span>{{ figures|length }} 張</span></summary><div>{% for figure,title in figures %}<a href="./figures/{{ figure|urlencode }}" target="_blank" rel="noopener"><img src="./figures/{{ figure|urlencode }}" alt="{{ title }}" loading="lazy"><small>{{ title }}</small></a>{% endfor %}</div></details>{% endif %}
+        <div class="result-strip"><div><span>Temperature error <small>forecast − observed</small></span><strong id="delta">—</strong></div><div><span>Weather classification</span><strong id="match">—</strong></div></div>
+        {% if figures %}<details class="figures"><summary>Model evaluation <span>{{ figures|length }} charts</span></summary><div>{% for figure,title in figures %}<a href="./figures/{{ figure|urlencode }}" target="_blank" rel="noopener"><img src="./figures/{{ figure|urlencode }}" alt="{{ title }}" loading="lazy"><small>{{ title }}</small></a>{% endfor %}</div></details>{% endif %}
       </section>
     </div>
-    <noscript>請啟用 JavaScript 以查看預測和使用日期查詢。</noscript>
+    <noscript>Enable JavaScript to view forecasts and explore the daily archive.</noscript>
   </main>
-  <footer><span>觀測來源 · <a href="https://mesonet.agron.iastate.edu/sites/site.php?network=IL_ASOS&amp;station=CMI" target="_blank" rel="noopener">Iowa Environmental Mesonet ↗</a></span><span>資料時區 · America/Chicago</span></footer>
+  <footer><span>Observations · <a href="https://mesonet.agron.iastate.edu/sites/site.php?network=IL_ASOS&amp;station=CMI" target="_blank" rel="noopener">Iowa Environmental Mesonet ↗</a></span><span>Time zone · America/Chicago</span></footer>
 </body>
 </html>

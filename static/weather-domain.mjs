@@ -1,14 +1,14 @@
-export const weatherNames = {sunny:"晴", cloudy:"陰", rainy:"雨", snowy:"雪"};
+export const weatherNames = {sunny:"Sunny", cloudy:"Cloudy", rainy:"Rainy", snowy:"Snowy"};
 const zone = "America/Chicago";
 const localParts = new Intl.DateTimeFormat("en-US", {
   timeZone:zone, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", hourCycle:"h23"
 });
-const timeDisplay = new Intl.DateTimeFormat("zh-TW", {
-  timeZone:zone, year:"numeric", month:"2-digit", day:"2-digit",
-  hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+const timeDisplay = new Intl.DateTimeFormat("en-US", {
+  timeZone:zone, year:"numeric", month:"short", day:"numeric",
+  hour:"numeric", minute:"2-digit", timeZoneName:"short"
 });
-const dateDisplay = new Intl.DateTimeFormat("zh-TW", {
-  timeZone:"UTC", month:"long", day:"numeric", weekday:"long"
+const dateDisplay = new Intl.DateTimeFormat("en-US", {
+  timeZone:zone, weekday:"long", month:"long", day:"numeric", year:"numeric"
 });
 
 export function localNow(instant) {

@@ -35,9 +35,9 @@ function drawTomorrow(now,loadError=false) {
   const record=manifest?.forecasts?.find(row=>row.target_date===target);
   const f=availableForecast(record,now,true);
   put("tomorrow-date",displayDate(target));
-  put("version",f?(f.lead_days===1?"隔日正式版":"提前兩日初估"):"等待預報");
+  put("version",f?(f.lead_days===1?"Next-day forecast":"Two-day outlook"):"Awaiting forecast");
   put("tomorrow-temp",temp(f?.temperature_c));
-  put("tomorrow-type",f?weather(f.weather):"尚無可用預報");
+  put("tomorrow-type",f?weather(f.weather):"Forecast unavailable");
   get("tomorrow-sky").dataset.sky=f?.weather??"none";
   paintProbabilities("tomorrow-probs",f?.probabilities);
   put("tomorrow-issue",displayTime(f?.issue_time));
@@ -45,23 +45,27 @@ function drawTomorrow(now,loadError=false) {
   put("tomorrow-model",f?.model_version??"—");
   put("tomorrow-updated",displayTime(f?.published_at??manifest?.updated_at));
   const notices=[];
-  if (!f) notices.push("尚未收到此目標日期的預報。");
-  if (f?.kind==="backtest") notices.push("這筆預測由歷史觀測重建。");
-  if (f?.lead_days===2 && localNow(now).hour>=20) notices.push("晚間正式版更新中，暫顯示同日初估。");
-  if (loadError) notices.push(manifest?"連線中斷，保留上次取得的資料。":"無法連線至資料檔。");
+  if (!f) notices.push("No forecast is available for this date.");
+  if (f?.kind==="backtest") notices.push("Historical backtest using archived observations.");
+  if (f?.lead_days===2 && localNow(now).hour>=20) notices.push("Showing the two-day outlook until the next-day forecast arrives.");
+  if (loadError) notices.push(manifest?"Showing the last available data while the connection is unavailable.":"Could not load the forecast data.");
   put("tomorrow-status",notices.join(" "));
 }
 
 const reasonText={
-  insufficient_hourly_temperature:"有效氣溫小時數或時段涵蓋不足",
-  unresolved_precipitation:"有降水紀錄，但無法判定雨雪型態",
-  insufficient_present_weather:"有效天氣現象觀測時數不足", insufficient_daylight_sky:"日間有效雲況少於六小時",
-  day_in_progress:"等待全天觀測",
-  insufficient_hours:"有效觀測時數不足", insufficient_temperature:"有效氣溫時數不足",
-  insufficient_sky:"日間雲況觀測不足", unknown_precipitation:"降水型態無法判定",
-  insufficient_coverage:"觀測涵蓋不足", missing:"缺少觀測",
+  insufficient_hourly_temperature:"too few temperature readings or a six-hour reporting block with no readings",
+  unresolved_precipitation:"precipitation was recorded, but its type is unclear",
+  insufficient_present_weather:"too few hours with usable weather reports",
+  insufficient_daylight_sky:"fewer than six hours of usable daytime cloud observations",
+  day_in_progress:"waiting for the full day of observations",
+  insufficient_hours:"too few hours of observations",
+  insufficient_temperature:"too few hours with temperature readings",
+  insufficient_sky:"too few daytime cloud observations",
+  unknown_precipitation:"precipitation type is unclear",
+  insufficient_coverage:"insufficient observation coverage",
+  missing:"observations are missing",
 };
-function describe(reason,fallback) {return reasonText[reason]??reason??fallback;}
+function describe(reason,fallback) {return reasonText[reason]??fallback;}
 
 function drawSelection(record,now,message="") {
   const day=picker.value;
@@ -69,35 +73,35 @@ function drawSelection(record,now,message="") {
   const f=availableForecast(record,now);
   const a=pending?null:record?.actual;
   const hasT=numeric(a?.temp_c),hasW=Object.hasOwn(weatherNames,a?.weather);
-  put("archive-status",message || (!f && day ? (pending?"此日期的隔日正式預報尚未入庫。":"此日期沒有可用的隔日正式預報。"):""));
-  put("selected-kind",f?(f.kind==="backtest"?"歷史回測":"已發布"):"等待預報");
+  put("archive-status",message || (!f && day ? (pending?"The next-day forecast for this date has not arrived.":"No next-day forecast is available for this date."):""));
+  put("selected-kind",f?(f.kind==="backtest"?"Historical backtest":"Next-day forecast"):"Awaiting forecast");
   put("selected-temp",temp(f?.temperature_c));
   put("selected-weather",weather(f?.weather));
   paintProbabilities("selected-probs",f?.probabilities);
   put("selected-issued",displayTime(f?.issue_time));
-  put("selected-published",f?.kind==="backtest"?"歷史重建":displayTime(f?.published_at));
+  put("selected-published",f?.kind==="backtest"?"Historical backtest":displayTime(f?.published_at));
   put("selected-cutoff",displayTime(f?.observation_cutoff));
   put("selected-last-ob",displayTime(f?.last_observation_utc));
   put("selected-model",f?.model_version??"—");
   put("actual-temp",temp(a?.temp_c));
   put("actual-weather",weather(a?.weather));
-  put("actual-hours",numeric(a?.hours)?String(a.hours)+" 小時":"—");
+  put("actual-hours",numeric(a?.hours)?a.hours+(a.hours===1?" hour":" hours"):"—");
   const coverage=day && numeric(a?.hours)?a.hours/(a.expected_hours||dailyHours(day)):null;
   put("coverage-value",coverage===null?"—":Math.round(coverage*100)+"%");
   get("coverage-bar").style.width=(coverage===null?0:Math.min(100,coverage*100))+"%";
-  put("obs-tag",pending?"觀測中":(hasT&&hasW?"資料完整":hasT||hasW?"部分資料":"尚無資料"));
+  put("obs-tag",pending?"Pending":(hasT&&hasW?"Complete":hasT||hasW?"Partial":"Unavailable"));
   const notes=[];
-  if(pending) notes.push("等待全天觀測");
-  else if (!a) notes.push("尚未取得此日期的有效實測。");
+  if(pending) notes.push("Observations will be available after the day ends.");
+  else if (!a) notes.push("No observations are available for this date.");
   else {
-    if (!hasT) notes.push("氣溫："+describe(a.temp_reason,"有效小時不足"));
-    if (!hasW) notes.push("天氣："+describe(a.weather_reason,"觀測無法可靠分類"));
+    if (!hasT) notes.push("Temperature unavailable — "+describe(a.temp_reason,"too few hours of usable data"));
+    if (!hasW) notes.push("Weather unavailable — "+describe(a.weather_reason,"the observations do not support a classification"));
   }
   put("actual-status",notes.join(" · "));
   const {diff,matched}=results(f,a);
   const rounded=diff===null?null:Number(diff.toFixed(1));
   put("delta",rounded===null?"—":(rounded>0?"+":"")+rounded.toFixed(1)+" °C");
-  put("match",matched===null?"—":matched?"命中":"未命中");
+  put("match",matched===null?"—":matched?"Match":"Miss");
 }
 
 async function readJSON(path) {
@@ -116,7 +120,7 @@ async function showSelection(now=new Date()) {
   updateButtons();
   const day=picker.value;
   if (!day || !manifest || day<picker.min || day>picker.max) {
-    drawSelection(null,now,"請選擇可查詢範圍內的日期。");
+    drawSelection(null,now,"Choose a date within the available range.");
     return;
   }
   const month=day.slice(0,7);
@@ -127,7 +131,7 @@ async function showSelection(now=new Date()) {
   const cached=monthCache.get(month);
   if (!cached || cached.revision!==manifest.updated_at) {
     const revision=manifest.updated_at;
-    if (!cached) drawSelection(null,now,"讀取當月資料中…");
+    if (!cached) drawSelection(null,now,"Loading the monthly archive…");
     try {
       const data=await readJSON(month+".json");
       if (seq!==requestSequence) return;
@@ -135,7 +139,7 @@ async function showSelection(now=new Date()) {
       monthCache.set(month,{data,revision});
     } catch {
       if (seq===requestSequence) drawSelection(cached?.data.days?.[day],now,
-        cached?"資料更新失敗，顯示快取紀錄。":"無法讀取此月份的紀錄，稍後將自動重試。");
+        cached?"Showing the saved record while the archive is unavailable.":"Could not load this month’s records. The page will retry automatically.");
       return;
     }
   }
@@ -166,7 +170,7 @@ async function refresh() {
       picker.max=shiftDay(localNow(now).date,1);
       await showSelection(now);
     } else {
-      drawSelection(null,now,"預報資料尚未載入，請稍後再試。");
+      drawSelection(null,now,"Forecast data is unavailable. The page will retry automatically.");
       updateButtons();
     }
   } finally {
