@@ -1,9 +1,19 @@
 {
-  "version": "cmi-f-a3d042eb38452d41",
+  "version": "cmi-f-01f8d27bc92e1b72",
   "station": "CMI",
   "timezone": "America/Chicago",
   "temperature_unit": "F",
   "sklearn_version": "1.2.2",
+  "family_candidates": {
+    "baseline": {
+      "temperature": "linear_regression",
+      "weather": "logistic_regression"
+    },
+    "advanced": {
+      "temperature": "random_forest_regression",
+      "weather": "random_forest_classifier"
+    }
+  },
   "metadata": {
     "1": {
       "temperature": {
@@ -145,7 +155,11 @@
         "n_train": 7221,
         "train_first_target": "2006-01-01",
         "train_last_target": "2025-12-30",
-        "validation_mean": 3.4448264891523377
+        "validation_mean": 3.4448264891523372,
+        "validation_mean_by_candidate": {
+          "linear_regression": 3.680963752462136,
+          "random_forest_regression": 3.4448264891523372
+        }
       },
       "weather": {
         "candidate": "random_forest_classifier",
@@ -287,6 +301,10 @@
         "train_first_target": "2006-01-01",
         "train_last_target": "2025-12-30",
         "validation_mean": 0.4605296570057773,
+        "validation_mean_by_candidate": {
+          "logistic_regression": 0.4506351285240508,
+          "random_forest_classifier": 0.4605296570057773
+        },
         "majority": "sunny"
       }
     },
@@ -430,7 +448,11 @@
         "n_train": 7216,
         "train_first_target": "2006-01-01",
         "train_last_target": "2025-12-29",
-        "validation_mean": 5.371463691498989
+        "validation_mean": 5.371463691498989,
+        "validation_mean_by_candidate": {
+          "linear_regression": 5.627016855984767,
+          "random_forest_regression": 5.371463691498989
+        }
       },
       "weather": {
         "candidate": "random_forest_classifier",
@@ -572,6 +594,10 @@
         "train_first_target": "2006-01-01",
         "train_last_target": "2025-12-29",
         "validation_mean": 0.36832540240466144,
+        "validation_mean_by_candidate": {
+          "logistic_regression": 0.3546621850047327,
+          "random_forest_classifier": 0.36832540240466144
+        },
         "majority": "sunny"
       }
     }
