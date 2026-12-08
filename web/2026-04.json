@@ -1,0 +1,1414 @@
+{
+  "days": {
+    "2026-04-01": {
+      "target_date": "2026-04-01",
+      "forecasts": [
+        {
+          "temperature_c": 17.2091,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.25563114342019294,
+            "cloudy": 0.1354919831577436,
+            "rainy": 0.5653549841089264,
+            "snowy": 0.04352188931313706
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-03-31T20:00:00-05:00",
+          "observation_cutoff": "2026-03-31T19:45:00-05:00",
+          "last_observation_utc": "2026-03-31T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 13.3411,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.21407315274865157,
+            "cloudy": 0.14588090355866945,
+            "rainy": 0.5713161657881121,
+            "snowy": 0.06872977790456673
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-03-30T20:00:00-05:00",
+          "observation_cutoff": "2026-03-30T19:45:00-05:00",
+          "last_observation_utc": "2026-03-30T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 7.1528,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-02": {
+      "target_date": "2026-04-02",
+      "forecasts": [
+        {
+          "temperature_c": 6.5114,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.23299032592217445,
+            "cloudy": 0.23630264829464231,
+            "rainy": 0.5102003617188826,
+            "snowy": 0.02050666406430065
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-01T20:00:00-05:00",
+          "observation_cutoff": "2026-04-01T19:45:00-05:00",
+          "last_observation_utc": "2026-04-01T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 14.2477,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.36113590363870196,
+            "cloudy": 0.12089293916433055,
+            "rainy": 0.4986667674570495,
+            "snowy": 0.019304389739918076
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-03-31T20:00:00-05:00",
+          "observation_cutoff": "2026-03-31T19:45:00-05:00",
+          "last_observation_utc": "2026-03-31T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 15.9722,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-03": {
+      "target_date": "2026-04-03",
+      "forecasts": [
+        {
+          "temperature_c": 13.671,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.16007247563094532,
+            "cloudy": 0.16324887879165015,
+            "rainy": 0.6252982365100803,
+            "snowy": 0.051380409067323905
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-02T20:00:00-05:00",
+          "observation_cutoff": "2026-04-02T19:45:00-05:00",
+          "last_observation_utc": "2026-04-02T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 8.0416,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.2904191027766887,
+            "cloudy": 0.25231936483592615,
+            "rainy": 0.42419825544121303,
+            "snowy": 0.03306327694617216
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-01T20:00:00-05:00",
+          "observation_cutoff": "2026-04-01T19:45:00-05:00",
+          "last_observation_utc": "2026-04-01T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 20.1111,
+        "weather": null,
+        "temp_reason": "ok",
+        "weather_reason": "unresolved_precipitation",
+        "hours": 20,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-04": {
+      "target_date": "2026-04-04",
+      "forecasts": [
+        {
+          "temperature_c": 18.4286,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.2104959034367432,
+            "cloudy": 0.142692762872959,
+            "rainy": 0.6168185272694765,
+            "snowy": 0.029992806420821302
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-03T20:00:00-05:00",
+          "observation_cutoff": "2026-04-03T19:45:00-05:00",
+          "last_observation_utc": "2026-04-03T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 9.5132,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.29593097755737396,
+            "cloudy": 0.21779520940717062,
+            "rainy": 0.4294263954406962,
+            "snowy": 0.05684741759475922
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-02T20:00:00-05:00",
+          "observation_cutoff": "2026-04-02T19:45:00-05:00",
+          "last_observation_utc": "2026-04-02T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 12.4306,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-05": {
+      "target_date": "2026-04-05",
+      "forecasts": [
+        {
+          "temperature_c": 6.8524,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3062834958951898,
+            "cloudy": 0.1837455229957673,
+            "rainy": 0.4287997291787016,
+            "snowy": 0.08117125193034144
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-04T20:00:00-05:00",
+          "observation_cutoff": "2026-04-04T19:45:00-05:00",
+          "last_observation_utc": "2026-04-04T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.7096,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.30532241324620524,
+            "cloudy": 0.24102586704419557,
+            "rainy": 0.4078607178004204,
+            "snowy": 0.04579100190917875
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-03T20:00:00-05:00",
+          "observation_cutoff": "2026-04-03T19:45:00-05:00",
+          "last_observation_utc": "2026-04-03T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 6.8519,
+        "weather": "cloudy",
+        "temp_reason": "ok",
+        "weather_reason": "dry_cloudy",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-06": {
+      "target_date": "2026-04-06",
+      "forecasts": [
+        {
+          "temperature_c": 9.028,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.5794989510092005,
+            "cloudy": 0.12644448277025425,
+            "rainy": 0.24027952736818287,
+            "snowy": 0.05377703885236254
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-05T20:00:00-05:00",
+          "observation_cutoff": "2026-04-05T19:45:00-05:00",
+          "last_observation_utc": "2026-04-05T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 9.154,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.39463529638603534,
+            "cloudy": 0.23947961281134822,
+            "rainy": 0.34045816373048815,
+            "snowy": 0.025426927072128413
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-04T20:00:00-05:00",
+          "observation_cutoff": "2026-04-04T19:45:00-05:00",
+          "last_observation_utc": "2026-04-04T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 8.4028,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-07": {
+      "target_date": "2026-04-07",
+      "forecasts": [
+        {
+          "temperature_c": 9.9791,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.5679826151394503,
+            "cloudy": 0.14633295743891192,
+            "rainy": 0.2636237715018009,
+            "snowy": 0.022060655919837045
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-06T20:00:00-05:00",
+          "observation_cutoff": "2026-04-06T19:45:00-05:00",
+          "last_observation_utc": "2026-04-06T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 10.63,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.4494354976231498,
+            "cloudy": 0.16095692971966155,
+            "rainy": 0.36588965050826816,
+            "snowy": 0.023717922148920403
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-05T20:00:00-05:00",
+          "observation_cutoff": "2026-04-05T19:45:00-05:00",
+          "last_observation_utc": "2026-04-05T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 3.8889,
+        "weather": "cloudy",
+        "temp_reason": "ok",
+        "weather_reason": "dry_cloudy",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-08": {
+      "target_date": "2026-04-08",
+      "forecasts": [
+        {
+          "temperature_c": 5.9776,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.4829094020682062,
+            "cloudy": 0.16111198052770107,
+            "rainy": 0.3218534937836073,
+            "snowy": 0.03412512362048525
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-07T20:00:00-05:00",
+          "observation_cutoff": "2026-04-07T19:45:00-05:00",
+          "last_observation_utc": "2026-04-07T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 11.0982,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.40937566360033095,
+            "cloudy": 0.13433682623418255,
+            "rainy": 0.4275131887000648,
+            "snowy": 0.028774321465421564
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-06T20:00:00-05:00",
+          "observation_cutoff": "2026-04-06T19:45:00-05:00",
+          "last_observation_utc": "2026-04-06T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 12.8009,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-09": {
+      "target_date": "2026-04-09",
+      "forecasts": [
+        {
+          "temperature_c": 15.9016,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3736815240249399,
+            "cloudy": 0.14745929320495726,
+            "rainy": 0.46750119499175596,
+            "snowy": 0.011357987778346974
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-08T20:00:00-05:00",
+          "observation_cutoff": "2026-04-08T19:45:00-05:00",
+          "last_observation_utc": "2026-04-08T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 7.9447,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.33688191396476896,
+            "cloudy": 0.18837961169510561,
+            "rainy": 0.4423073755433917,
+            "snowy": 0.03243109879673349
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-07T20:00:00-05:00",
+          "observation_cutoff": "2026-04-07T19:45:00-05:00",
+          "last_observation_utc": "2026-04-07T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 19.0741,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-10": {
+      "target_date": "2026-04-10",
+      "forecasts": [
+        {
+          "temperature_c": 17.2744,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.511825487966927,
+            "cloudy": 0.14833371964931766,
+            "rainy": 0.3242789206001908,
+            "snowy": 0.01556187178356438
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-09T20:00:00-05:00",
+          "observation_cutoff": "2026-04-09T19:45:00-05:00",
+          "last_observation_utc": "2026-04-09T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 14.1758,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.31130325488960525,
+            "cloudy": 0.19119886546444995,
+            "rainy": 0.42876862328565246,
+            "snowy": 0.06872925636029226
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-08T20:00:00-05:00",
+          "observation_cutoff": "2026-04-08T19:45:00-05:00",
+          "last_observation_utc": "2026-04-08T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 13.5185,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-11": {
+      "target_date": "2026-04-11",
+      "forecasts": [
+        {
+          "temperature_c": 11.164,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.26709838208978615,
+            "cloudy": 0.19826058840261573,
+            "rainy": 0.5105557297593455,
+            "snowy": 0.024085299748252454
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-10T20:00:00-05:00",
+          "observation_cutoff": "2026-04-10T19:45:00-05:00",
+          "last_observation_utc": "2026-04-10T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.8973,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.37706056014260236,
+            "cloudy": 0.2213568395013407,
+            "rainy": 0.38967161856941734,
+            "snowy": 0.01191098178663971
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-09T20:00:00-05:00",
+          "observation_cutoff": "2026-04-09T19:45:00-05:00",
+          "last_observation_utc": "2026-04-09T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 11.5278,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-12": {
+      "target_date": "2026-04-12",
+      "forecasts": [
+        {
+          "temperature_c": 14.8297,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.33992869277347526,
+            "cloudy": 0.13206805941718128,
+            "rainy": 0.5104217031388104,
+            "snowy": 0.017581544670533075
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-11T20:00:00-05:00",
+          "observation_cutoff": "2026-04-11T19:45:00-05:00",
+          "last_observation_utc": "2026-04-11T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 12.3135,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3581025551098261,
+            "cloudy": 0.2425255224061594,
+            "rainy": 0.36731309034506976,
+            "snowy": 0.032058832138944775
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-10T20:00:00-05:00",
+          "observation_cutoff": "2026-04-10T19:45:00-05:00",
+          "last_observation_utc": "2026-04-10T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 20.0,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-13": {
+      "target_date": "2026-04-13",
+      "forecasts": [
+        {
+          "temperature_c": 17.3905,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.1891151088213678,
+            "cloudy": 0.14718929306005246,
+            "rainy": 0.6602368322264098,
+            "snowy": 0.0034587658921699438
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-12T20:00:00-05:00",
+          "observation_cutoff": "2026-04-12T19:45:00-05:00",
+          "last_observation_utc": "2026-04-12T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.9505,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3898360982471557,
+            "cloudy": 0.1143715986672985,
+            "rainy": 0.46550462986244695,
+            "snowy": 0.030287673223098856
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-11T20:00:00-05:00",
+          "observation_cutoff": "2026-04-11T19:45:00-05:00",
+          "last_observation_utc": "2026-04-11T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 22.9398,
+        "weather": "cloudy",
+        "temp_reason": "ok",
+        "weather_reason": "dry_cloudy",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-14": {
+      "target_date": "2026-04-14",
+      "forecasts": [
+        {
+          "temperature_c": 19.8206,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.24071594313753106,
+            "cloudy": 0.07393298357504201,
+            "rainy": 0.6649596337920843,
+            "snowy": 0.020391439495342438
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-13T20:00:00-05:00",
+          "observation_cutoff": "2026-04-13T19:45:00-05:00",
+          "last_observation_utc": "2026-04-13T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 14.8439,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.29486767976532174,
+            "cloudy": 0.08285543236933579,
+            "rainy": 0.5616316017669299,
+            "snowy": 0.060645286098412285
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-12T20:00:00-05:00",
+          "observation_cutoff": "2026-04-12T19:45:00-05:00",
+          "last_observation_utc": "2026-04-12T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 23.8426,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-15": {
+      "target_date": "2026-04-15",
+      "forecasts": [
+        {
+          "temperature_c": 21.1451,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.24622589756181504,
+            "cloudy": 0.06718850978551838,
+            "rainy": 0.6756242849213584,
+            "snowy": 0.010961307731308368
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-14T20:00:00-05:00",
+          "observation_cutoff": "2026-04-14T19:45:00-05:00",
+          "last_observation_utc": "2026-04-14T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.0306,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.2770796139982343,
+            "cloudy": 0.09318080218841704,
+            "rainy": 0.6028240606940742,
+            "snowy": 0.026915523119274275
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-13T20:00:00-05:00",
+          "observation_cutoff": "2026-04-13T19:45:00-05:00",
+          "last_observation_utc": "2026-04-13T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 21.5046,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-16": {
+      "target_date": "2026-04-16",
+      "forecasts": [
+        {
+          "temperature_c": 17.0194,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.28504279179037917,
+            "cloudy": 0.1415922251390326,
+            "rainy": 0.5628165706480847,
+            "snowy": 0.010548412422503683
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-15T20:00:00-05:00",
+          "observation_cutoff": "2026-04-15T19:45:00-05:00",
+          "last_observation_utc": "2026-04-15T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.0208,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3218242523564119,
+            "cloudy": 0.12098147401146978,
+            "rainy": 0.5228213723066176,
+            "snowy": 0.03437290132550071
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-14T20:00:00-05:00",
+          "observation_cutoff": "2026-04-14T19:45:00-05:00",
+          "last_observation_utc": "2026-04-14T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 18.912,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-17": {
+      "target_date": "2026-04-17",
+      "forecasts": [
+        {
+          "temperature_c": 17.493,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3585066072117502,
+            "cloudy": 0.17886130042428516,
+            "rainy": 0.4525356934115355,
+            "snowy": 0.010096398952429184
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-16T20:00:00-05:00",
+          "observation_cutoff": "2026-04-16T19:45:00-05:00",
+          "last_observation_utc": "2026-04-16T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 13.5456,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.33717476508951677,
+            "cloudy": 0.14104251747241792,
+            "rainy": 0.4959153981309419,
+            "snowy": 0.025867319307123354
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-15T20:00:00-05:00",
+          "observation_cutoff": "2026-04-15T19:45:00-05:00",
+          "last_observation_utc": "2026-04-15T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 20.3009,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-18": {
+      "target_date": "2026-04-18",
+      "forecasts": [
+        {
+          "temperature_c": 19.2881,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.2725819912277525,
+            "cloudy": 0.11248964807277399,
+            "rainy": 0.5977295403924603,
+            "snowy": 0.01719882030701289
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-17T20:00:00-05:00",
+          "observation_cutoff": "2026-04-17T19:45:00-05:00",
+          "last_observation_utc": "2026-04-17T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.7507,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.4218731996483983,
+            "cloudy": 0.08144415254736663,
+            "rainy": 0.49212967590501594,
+            "snowy": 0.004552971899218886
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-16T20:00:00-05:00",
+          "observation_cutoff": "2026-04-16T19:45:00-05:00",
+          "last_observation_utc": "2026-04-16T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 9.6759,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-19": {
+      "target_date": "2026-04-19",
+      "forecasts": [
+        {
+          "temperature_c": 9.0919,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.6051537853034455,
+            "cloudy": 0.12125099522608923,
+            "rainy": 0.26010492211130143,
+            "snowy": 0.013490297359163808
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-18T20:00:00-05:00",
+          "observation_cutoff": "2026-04-18T19:45:00-05:00",
+          "last_observation_utc": "2026-04-18T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.7088,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3551958799939172,
+            "cloudy": 0.07166706930245645,
+            "rainy": 0.5581249843856593,
+            "snowy": 0.015012066317967017
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-17T20:00:00-05:00",
+          "observation_cutoff": "2026-04-17T19:45:00-05:00",
+          "last_observation_utc": "2026-04-17T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 7.9167,
+        "weather": "cloudy",
+        "temp_reason": "ok",
+        "weather_reason": "dry_cloudy",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-20": {
+      "target_date": "2026-04-20",
+      "forecasts": [
+        {
+          "temperature_c": 9.6613,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.546551630739387,
+            "cloudy": 0.19743059973229704,
+            "rainy": 0.23464393254112026,
+            "snowy": 0.0213738369871959
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-19T20:00:00-05:00",
+          "observation_cutoff": "2026-04-19T19:45:00-05:00",
+          "last_observation_utc": "2026-04-19T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 11.2949,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.4001289454711936,
+            "cloudy": 0.18180615231851976,
+            "rainy": 0.4002421911508637,
+            "snowy": 0.017822711059422857
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-18T20:00:00-05:00",
+          "observation_cutoff": "2026-04-18T19:45:00-05:00",
+          "last_observation_utc": "2026-04-18T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 7.9398,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-21": {
+      "target_date": "2026-04-21",
+      "forecasts": [
+        {
+          "temperature_c": 12.8694,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.6407846036033995,
+            "cloudy": 0.13020531517120928,
+            "rainy": 0.2243351993794253,
+            "snowy": 0.004674881845965991
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-20T20:00:00-05:00",
+          "observation_cutoff": "2026-04-20T19:45:00-05:00",
+          "last_observation_utc": "2026-04-20T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 12.328,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.4304028637132133,
+            "cloudy": 0.15176896583947289,
+            "rainy": 0.41186683969098903,
+            "snowy": 0.005961330756324788
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-19T20:00:00-05:00",
+          "observation_cutoff": "2026-04-19T19:45:00-05:00",
+          "last_observation_utc": "2026-04-19T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 17.8472,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-22": {
+      "target_date": "2026-04-22",
+      "forecasts": [
+        {
+          "temperature_c": 18.2154,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.28348416166018603,
+            "cloudy": 0.15610081660055905,
+            "rainy": 0.5602205540136905,
+            "snowy": 0.00019446772556428127
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-21T20:00:00-05:00",
+          "observation_cutoff": "2026-04-21T19:45:00-05:00",
+          "last_observation_utc": "2026-04-21T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 14.3521,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.4088219448211634,
+            "cloudy": 0.22276658413108127,
+            "rainy": 0.3633939640172114,
+            "snowy": 0.00501750703054398
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-20T20:00:00-05:00",
+          "observation_cutoff": "2026-04-20T19:45:00-05:00",
+          "last_observation_utc": "2026-04-20T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 20.2083,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-23": {
+      "target_date": "2026-04-23",
+      "forecasts": [
+        {
+          "temperature_c": 19.2287,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3567569086670461,
+            "cloudy": 0.12202134400194682,
+            "rainy": 0.5123796814103581,
+            "snowy": 0.008842065920649164
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-22T20:00:00-05:00",
+          "observation_cutoff": "2026-04-22T19:45:00-05:00",
+          "last_observation_utc": "2026-04-22T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.5994,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3789400642657945,
+            "cloudy": 0.20704026882826831,
+            "rainy": 0.40703475236347364,
+            "snowy": 0.006984914542463302
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-21T20:00:00-05:00",
+          "observation_cutoff": "2026-04-21T19:45:00-05:00",
+          "last_observation_utc": "2026-04-21T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 20.9722,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-24": {
+      "target_date": "2026-04-24",
+      "forecasts": [
+        {
+          "temperature_c": 19.8882,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.30107465018271135,
+            "cloudy": 0.16558306929519034,
+            "rainy": 0.5311982705499922,
+            "snowy": 0.002144009972105933
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-23T20:00:00-05:00",
+          "observation_cutoff": "2026-04-23T19:45:00-05:00",
+          "last_observation_utc": "2026-04-23T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 16.5529,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.32070717195482507,
+            "cloudy": 0.23867883961784947,
+            "rainy": 0.43853864565109324,
+            "snowy": 0.002075342776231936
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-22T20:00:00-05:00",
+          "observation_cutoff": "2026-04-22T19:45:00-05:00",
+          "last_observation_utc": "2026-04-22T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 17.7778,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-25": {
+      "target_date": "2026-04-25",
+      "forecasts": [
+        {
+          "temperature_c": 14.1367,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.32599741313048186,
+            "cloudy": 0.1680095630240151,
+            "rainy": 0.47735661100850746,
+            "snowy": 0.028636412836995594
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-24T20:00:00-05:00",
+          "observation_cutoff": "2026-04-24T19:45:00-05:00",
+          "last_observation_utc": "2026-04-24T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 16.0352,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.25989593090799157,
+            "cloudy": 0.1468998549457808,
+            "rainy": 0.5674928525769632,
+            "snowy": 0.025711361569264318
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-23T20:00:00-05:00",
+          "observation_cutoff": "2026-04-23T19:45:00-05:00",
+          "last_observation_utc": "2026-04-23T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 13.8657,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-26": {
+      "target_date": "2026-04-26",
+      "forecasts": [
+        {
+          "temperature_c": 15.0044,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.5198242733524103,
+            "cloudy": 0.10651967280971489,
+            "rainy": 0.37354305452113823,
+            "snowy": 0.00011299931673674341
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-25T20:00:00-05:00",
+          "observation_cutoff": "2026-04-25T19:45:00-05:00",
+          "last_observation_utc": "2026-04-25T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 12.4447,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.4060800910426454,
+            "cloudy": 0.12493600763245348,
+            "rainy": 0.4584479983333254,
+            "snowy": 0.010535902991575686
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-24T20:00:00-05:00",
+          "observation_cutoff": "2026-04-24T19:45:00-05:00",
+          "last_observation_utc": "2026-04-24T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 16.412,
+        "weather": "sunny",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-27": {
+      "target_date": "2026-04-27",
+      "forecasts": [
+        {
+          "temperature_c": 18.4632,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.5637335621477043,
+            "cloudy": 0.05484194624894838,
+            "rainy": 0.37952858791064875,
+            "snowy": 0.001895903692698609
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-26T20:00:00-05:00",
+          "observation_cutoff": "2026-04-26T19:45:00-05:00",
+          "last_observation_utc": "2026-04-26T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 15.2824,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.48705673481443823,
+            "cloudy": 0.07951236806597738,
+            "rainy": 0.4148360268439735,
+            "snowy": 0.018594870275610895
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-25T20:00:00-05:00",
+          "observation_cutoff": "2026-04-25T19:45:00-05:00",
+          "last_observation_utc": "2026-04-25T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 15.5324,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-28": {
+      "target_date": "2026-04-28",
+      "forecasts": [
+        {
+          "temperature_c": 12.5565,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.07349552875835308,
+            "cloudy": 0.05948495854297749,
+            "rainy": 0.8566266970296978,
+            "snowy": 0.0103928156689716
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-27T20:00:00-05:00",
+          "observation_cutoff": "2026-04-27T19:45:00-05:00",
+          "last_observation_utc": "2026-04-27T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 17.4417,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.37994506545265516,
+            "cloudy": 0.10717019827040115,
+            "rainy": 0.503226658771387,
+            "snowy": 0.009658077505556844
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-26T20:00:00-05:00",
+          "observation_cutoff": "2026-04-26T19:45:00-05:00",
+          "last_observation_utc": "2026-04-26T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 13.6111,
+        "weather": "cloudy",
+        "temp_reason": "ok",
+        "weather_reason": "dry_cloudy",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-29": {
+      "target_date": "2026-04-29",
+      "forecasts": [
+        {
+          "temperature_c": 13.6353,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3309541289363367,
+            "cloudy": 0.22223570767633422,
+            "rainy": 0.4171766785691479,
+            "snowy": 0.029633484818181167
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-28T20:00:00-05:00",
+          "observation_cutoff": "2026-04-28T19:45:00-05:00",
+          "last_observation_utc": "2026-04-28T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 12.4805,
+          "weather": "rainy",
+          "probabilities": {
+            "sunny": 0.3381366915494521,
+            "cloudy": 0.203543889585473,
+            "rainy": 0.44097333650037723,
+            "snowy": 0.01734608236469751
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-27T20:00:00-05:00",
+          "observation_cutoff": "2026-04-27T19:45:00-05:00",
+          "last_observation_utc": "2026-04-27T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 12.5463,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    },
+    "2026-04-30": {
+      "target_date": "2026-04-30",
+      "forecasts": [
+        {
+          "temperature_c": 11.6395,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.6676505863625039,
+            "cloudy": 0.1156752570176344,
+            "rainy": 0.20325199666303884,
+            "snowy": 0.013422159956823072
+          },
+          "lead_days": 1,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-29T20:00:00-05:00",
+          "observation_cutoff": "2026-04-29T19:45:00-05:00",
+          "last_observation_utc": "2026-04-29T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        },
+        {
+          "temperature_c": 14.4292,
+          "weather": "sunny",
+          "probabilities": {
+            "sunny": 0.43269583760478997,
+            "cloudy": 0.2024234885319912,
+            "rainy": 0.3542759142318128,
+            "snowy": 0.010604759631406066
+          },
+          "lead_days": 2,
+          "model_version": "cmi-4f0f0d7bd709d6e7",
+          "issue_time": "2026-04-28T20:00:00-05:00",
+          "observation_cutoff": "2026-04-28T19:45:00-05:00",
+          "last_observation_utc": "2026-04-28T23:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": {
+        "temp_c": 10.5324,
+        "weather": "rainy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_rain",
+        "hours": 24,
+        "expected_hours": 24
+      }
+    }
+  }
+}
