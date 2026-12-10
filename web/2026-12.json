@@ -612,7 +612,14 @@
           "kind": "backtest"
         }
       ],
-      "actual": null,
+      "actual": {
+        "temp_f": 35.125,
+        "weather": "dry",
+        "temp_reason": "ok",
+        "weather_reason": "dry_cloudy",
+        "hours": 24,
+        "expected_hours": 24
+      },
       "comparison": {
         "lead_days": 1,
         "model_version": "cmi-f-3552f7cbb4da10b8",
