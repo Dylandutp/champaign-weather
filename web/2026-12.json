@@ -731,6 +731,71 @@
           "last_observation_utc": "2026-12-10T00:53:00Z",
           "published_at": "2026-12-10T02:57:21.219332+00:00",
           "kind": "live"
+        },
+        {
+          "temperature_f": 33.3378,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.4082862077406372,
+            "rainy": 0.15741862489049066,
+            "snowy": 0.4342951673688723
+          },
+          "lead_days": 1,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-10T20:00:00-06:00",
+          "observation_cutoff": "2026-12-10T19:45:00-06:00",
+          "last_observation_utc": "2026-12-11T00:53:00Z",
+          "published_at": "2026-12-11T05:49:49.180617+00:00",
+          "kind": "live"
+        }
+      ],
+      "actual": null,
+      "comparison": {
+        "lead_days": 1,
+        "model_version": "cmi-f-3552f7cbb4da10b8",
+        "issue_time": "2026-12-10T20:00:00-06:00",
+        "observation_cutoff": "2026-12-10T19:45:00-06:00",
+        "last_observation_utc": "2026-12-11T00:53:00Z",
+        "published_at": "2026-12-11T05:49:49.180617+00:00",
+        "kind": "live",
+        "baseline": {
+          "temperature_f": 30.9878,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.412980423527965,
+            "rainy": 0.09229320275669682,
+            "snowy": 0.4947263737153383
+          }
+        },
+        "advanced": {
+          "temperature_f": 33.3378,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.40828620774063706,
+            "rainy": 0.1574186248904907,
+            "snowy": 0.43429516736887225
+          }
+        }
+      }
+    },
+    "2026-12-12": {
+      "target_date": "2026-12-12",
+      "forecasts": [
+        {
+          "temperature_f": 35.4172,
+          "weather": "dry",
+          "probabilities": {
+            "dry": 0.47034852393825594,
+            "rainy": 0.18865852337068856,
+            "snowy": 0.34099295269105534
+          },
+          "lead_days": 2,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-10T20:00:00-06:00",
+          "observation_cutoff": "2026-12-10T19:45:00-06:00",
+          "last_observation_utc": "2026-12-11T00:53:00Z",
+          "published_at": "2026-12-11T05:49:49.180617+00:00",
+          "kind": "live"
         }
       ],
       "actual": null
