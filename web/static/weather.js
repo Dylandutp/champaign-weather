@@ -10,18 +10,18 @@ import {
   pairCodes,
   shiftDate,
   weatherNames,
-} from "./weather-domain.mjs?v=dry-rainy-snowy-pairs-v5";
+} from "./weather-domain.mjs?v=dry-rainy-snowy-pairs-v6";
 
 const getElement = (id) => document.getElementById(id),
   picker = getElement("pick-date"),
   slider = getElement("unit-slider");
 const modelInputs = document.querySelectorAll(".models input");
 const months = new Map();
-const version = "dry-rainy-snowy-pairs-v5";
+const version = "dry-rainy-snowy-pairs-v6";
 const grouped = "Sunny and cloudy grouped as dry.";
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="./static/icons.svg#${name}"/></svg>`;
 
-for (const panel of ["baseline", "advanced", "actual"]) {
+for (const panel of ["advanced", "actual"]) {
   const observed = panel === "actual";
   const results = observed
     ? `<div class="coverage" title="Temperature coverage">
@@ -132,34 +132,31 @@ function renderPage() {
 
   const recommended = manifest?.validation_selected;
   const code = chosenPair ?? (pairCodes.includes(recommended) ? recommended : "RR");
-  const reference = code === "LL" ? "RR" : "LL";
   for (const input of modelInputs) {
     input.checked = input.value === code[input.name === "temperature" ? 0 : 1];
   }
 
-  const forecasts = { tomorrow: tomorrowForecast, actual: { temperature_f: actual?.temp_f, weather: actual?.weather } };
-  for (const [panel, combo] of [["baseline", reference], ["advanced", code]]) {
-    const heading = getElement(panel + "-heading");
-    if (heading.dataset.pair !== combo) {
-      heading.dataset.pair = combo;
-      if (combo === "LL" || combo === "RR") {
-        heading.innerHTML = combo === "LL" ? icon("linear") + "Linear" : icon("forest") + "Random Forest";
-      } else {
-        heading.innerHTML = `<span>${icon("thermometer")}${combo[0] === "L" ? "Linear" : "Forest"}</span>
-          <span>${icon("cloud")}${combo[1] === "L" ? "Logistic" : "Forest"}</span>`;
-      }
-      heading.setAttribute("aria-label",
-        (combo[0] === "L" ? "Linear regression" : "Random forest") + " for temperature, " +
-        (combo[1] === "L" ? "logistic regression" : "random forest") + " for weather");
+  const heading = getElement("advanced-heading");
+  if (heading.dataset.pair !== code) {
+    heading.dataset.pair = code;
+    if (code === "LL" || code === "RR") {
+      heading.innerHTML = code === "LL" ? icon("linear") + "Linear" : icon("forest") + "Random Forest";
+    } else {
+      heading.innerHTML = `<span>${icon("thermometer")}${code[0] === "L" ? "Linear" : "Forest"}</span>
+        <span>${icon("cloud")}${code[1] === "L" ? "Logistic" : "Forest"}</span>`;
     }
-    const temperature = pair?.[combo[0] === "L" ? "baseline" : "advanced"];
-    const weather = pair?.[combo[1] === "L" ? "baseline" : "advanced"];
-    forecasts[panel] = {
-      temperature_f: temperature?.temperature_f,
-      weather: weather?.weather,
-      probabilities: weather?.probabilities,
-    };
+    heading.setAttribute("aria-label",
+      (code[0] === "L" ? "Linear regression" : "Random forest") + " for temperature, " +
+      (code[1] === "L" ? "logistic regression" : "random forest") + " for weather");
   }
+
+  const temperature = code[0] === "L" ? pair?.baseline : pair?.advanced;
+  const weather = code[1] === "L" ? pair?.baseline : pair?.advanced;
+  const forecasts = {
+    tomorrow: tomorrowForecast,
+    advanced: { temperature_f: temperature?.temperature_f, weather: weather?.weather, probabilities: weather?.probabilities },
+    actual: { temperature_f: actual?.temp_f, weather: actual?.weather },
+  };
 
   for (const [panel, forecast] of Object.entries(forecasts)) {
     const hasWeather = Object.hasOwn(weatherNames, forecast?.weather);

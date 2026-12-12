@@ -9,7 +9,7 @@ from string import Template
 WEB_ROOT = Path(__file__).resolve().parent
 ROOT = WEB_ROOT.parent
 WEATHER_CLASSES = ("dry", "rainy", "snowy")
-ASSET_VERSION = "dry-rainy-snowy-pairs-v5"
+ASSET_VERSION = "dry-rainy-snowy-pairs-v6"
 
 
 def public_fields(record):
