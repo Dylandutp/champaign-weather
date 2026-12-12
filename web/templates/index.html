@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f9fd" />
+    <title>Champaign Weather</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./static/weather.css?v=$asset_version" />
+    <script type="module" src="./static/weather.js?v=$asset_version"></script>
+  </head>
+  <body>
+    <header>
+      <h1>
+        <svg class="logo" aria-hidden="true"><use href="./static/icons.svg#logo"/></svg>
+        Champaign Weather
+      </h1>
+      <div class="clock">
+        <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#clock"/></svg>
+        <time id="local-time" aria-label="Champaign time"></time>
+      </div>
+      <div class="units" role="group" aria-label="Temperature units">
+        <button data-unit-choice="F" aria-label="Fahrenheit" aria-pressed="true">°F</button>
+        <input type="range" id="unit-slider" min="0" max="1" value="0" aria-label="Temperature unit" aria-valuetext="Fahrenheit" />
+        <button data-unit-choice="C" aria-label="Celsius" aria-pressed="false">°C</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="tomorrow" aria-labelledby="tomorrow-heading" data-sky="none">
+        <div class="landscape" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="title-row">
+            <h2 id="tomorrow-heading">Tomorrow</h2>
+            <time id="tomorrow-date"></time>
+            <details class="info">
+              <summary aria-label="Forecast details" title="Forecast details">
+                <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#info"/></svg>
+              </summary>
+              <div class="popup">
+                <strong id="version">Daily forecast</strong>
+                <dl>
+                  <dt>Issued</dt><dd id="tomorrow-issue">—</dd>
+                  <dt>Data through</dt><dd id="tomorrow-cutoff">—</dd>
+                  <dt>Updated</dt><dd id="tomorrow-updated">—</dd>
+                </dl>
+                <p>Temperatures are daily averages. Dry includes sunny and cloudy days without precipitation.</p>
+              </div>
+            </details>
+          </div>
+          <div class="hero-reading">
+            <div class="temperature" title="Forecast daily mean">
+              <span id="tomorrow-temp">—</span><small data-temperature-unit>°F</small>
+            </div>
+            <div class="condition">
+              <svg class="sky" aria-hidden="true"><use id="tomorrow-sky" href="./static/icons.svg#sky-none"/></svg>
+              <strong id="tomorrow-weather"></strong>
+            </div>
+          </div>
+          <div class="probs" id="tomorrow-probs" role="group" aria-label="Weather probabilities"></div>
+          <p id="tomorrow-status" role="status"></p>
+        </div>
+      </section>
+
+      <section class="history" aria-labelledby="compare-heading">
+        <div class="section-head">
+          <div class="title-row">
+            <h2 id="compare-heading">Forecast history</h2>
+            <details class="info">
+              <summary aria-label="Forecast record" title="Forecast record">
+                <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#info"/></svg>
+              </summary>
+              <div class="popup">
+                <strong id="selected-kind">Forecast record</strong>
+                <dl>
+                  <dt>Issued</dt><dd id="selected-issued">—</dd>
+                  <dt>Published</dt><dd id="selected-published">—</dd>
+                  <dt>Data through</dt><dd id="selected-cutoff">—</dd>
+                  <dt>Last reading</dt><dd id="selected-last-ob">—</dd>
+                </dl>
+                <p>Differences show the forecast minus the observed daily mean. A check marks a matching weather type.</p>
+              </div>
+            </details>
+          </div>
+          <div class="calendar">
+            <button id="prev-date" aria-label="Previous day" disabled>
+              <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#left"/></svg>
+            </button>
+            <label class="date-field">
+              <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#calendar"/></svg>
+              <span id="date-label" aria-hidden="true">Select date</span>
+              <input type="date" id="pick-date" aria-label="Forecast date" min="2026-01-01" disabled />
+            </label>
+            <button id="next-date" aria-label="Next day" disabled>
+              <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#left"/></svg>
+            </button>
+          </div>
+        </div>
+        <p id="archive-status" role="status"></p>
+        <div class="panels" aria-live="polite">
+          <article class="baseline" aria-labelledby="baseline-heading">
+            <h3 id="baseline-heading"></h3>
+          </article>
+          <article class="advanced" aria-labelledby="advanced-heading">
+            <details class="models">
+              <summary title="Choose models">
+                <h3 id="advanced-heading"></h3>
+                <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#down"/></svg>
+                <span class="sr-only">Choose models</span>
+              </summary>
+              <div class="popup">
+                <fieldset>
+                  <legend><svg class="icon" aria-hidden="true"><use href="./static/icons.svg#thermometer"/></svg>Temperature</legend>
+                  <label><input type="radio" name="temperature" value="L"/><span>Linear</span></label>
+                  <label><input type="radio" name="temperature" value="R"/><span>Random Forest</span></label>
+                </fieldset>
+                <fieldset>
+                  <legend><svg class="icon" aria-hidden="true"><use href="./static/icons.svg#cloud"/></svg>Weather</legend>
+                  <label><input type="radio" name="weather" value="L"/><span>Logistic</span></label>
+                  <label><input type="radio" name="weather" value="R"/><span>Random Forest</span></label>
+                </fieldset>
+              </div>
+            </details>
+          </article>
+          <article class="actual" aria-labelledby="actual-heading">
+            <h3 id="actual-heading">
+              <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#eye"/></svg>Observed
+            </h3>
+          </article>
+        </div>
+        <p id="actual-status" role="status"></p>
+      </section>
+      <noscript>Enable JavaScript to view forecasts.</noscript>
+    </main>
+
+    <footer>
+      <a href="https://mesonet.agron.iastate.edu/ASOS/" target="_blank" rel="noopener" aria-label="Iowa Environmental Mesonet, observation data source">
+        Data from IEM <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#external"/></svg>
+      </a>
+    </footer>
+  </body>
+</html>

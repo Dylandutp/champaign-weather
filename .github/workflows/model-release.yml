@@ -7,9 +7,12 @@ on:
       - '.github/model.json'
       - '.github/requirements-pages.txt'
       - '.github/workflows/pages.yml'
-      - 'app.py'
-      - 'templates/**'
-      - 'static/**'
+      - 'preprocess.py'
+      - 'train.py'
+      - 'test.py'
+      - 'plot.py'
+      - 'config.toml'
+      - 'web/**'
 
 concurrency:
   group: publish-pinned-model
@@ -38,13 +41,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          jq -r '[.sha256+"  assets/bundle.joblib", .metadata_sha256+"  assets/metadata.json", .evaluation_sha256+"  assets/evaluation.zip"][]' .github/model.json | sha256sum -c -
+          model_files=(assets/*.joblib)
+          if [[ ${#model_files[@]} -ne 1 || ! -f "${model_files[0]}" || -L "${model_files[0]}" ]]; then
+            echo "Expected exactly one model file in the pinned artifacts." >&2
+            exit 1
+          fi
+          model_sha=$(jq -er .sha256 .github/model.json)
+          printf '%s  %s\n' "$model_sha" "${model_files[0]}" | sha256sum -c -
+          jq -r '[.metadata_sha256+"  assets/metadata.json", .evaluation_sha256+"  assets/evaluation.zip"][]' .github/model.json | sha256sum -c -
           tag=$(jq -er .tag .github/model.json)
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" assets/bundle.joblib assets/metadata.json assets/evaluation.zip --target "$GITHUB_SHA" --title "$tag" --notes 'Frozen Fahrenheit-native CMI forecast models, held-out evaluation and figures.'
+            model_dir=$(mktemp -d "$RUNNER_TEMP/model.XXXXXX")
+            cp -- "${model_files[0]}" "$model_dir/model.joblib"
+            gh release create "$tag" "$model_dir/model.joblib" assets/metadata.json assets/evaluation.zip --target "$GITHUB_SHA" --title "$tag" --notes 'Frozen Fahrenheit-native CMI forecast models, held-out evaluation and figures.'
           fi
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/release.json"
-          for file in bundle.joblib metadata.json evaluation.zip; do
+          jq -e --arg expected "sha256:$model_sha" \
+            '[.assets[] | select(.name | endswith(".joblib"))] | length == 1 and .[0].digest == $expected' \
+            "$RUNNER_TEMP/release.json"
+          for file in metadata.json evaluation.zip; do
             expected=$(sha256sum "assets/$file" | cut -d ' ' -f1)
             jq -e --arg name "$file" --arg hash "sha256:$expected" '.assets | any(.name == $name and .digest == $hash)' "$RUNNER_TEMP/release.json"
           done

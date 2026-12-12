@@ -37,30 +37,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p output/models output/predictions
-          tag=$(jq -r .tag .github/model.json)
-          gh release download "$tag" --pattern 'bundle.joblib' --dir output/models
-          printf '%s  %s\n' "$(jq -r .sha256 .github/model.json)" output/models/bundle.joblib | sha256sum -c -
-          gh release download "$tag" --pattern 'evaluation.zip' --dir "$RUNNER_TEMP"
-          printf '%s  %s\n' "$(jq -r .evaluation_sha256 .github/model.json)" "$RUNNER_TEMP/evaluation.zip" | sha256sum -c -
-          unzip -q "$RUNNER_TEMP/evaluation.zip" 'output/metrics/proposal_comparison.json' 'output/figures/*.png'
+          tag=$(jq -er .tag .github/model.json)
+          model_dir=$(mktemp -d "$RUNNER_TEMP/model.XXXXXX")
+          gh release download "$tag" --pattern '*.joblib' --dir "$model_dir"
+          model_files=("$model_dir"/*.joblib)
+          if [[ ${#model_files[@]} -ne 1 || ! -f "${model_files[0]}" || -L "${model_files[0]}" ]]; then
+            echo "Expected exactly one model file in the release." >&2
+            exit 1
+          fi
+          printf '%s  %s\n' "$(jq -er .sha256 .github/model.json)" "${model_files[0]}" | sha256sum -c -
+          mv -- "${model_files[0]}" output/models/model.joblib
           cp -r state/web output/predictions/web
-          if ! jq -e '.weather_classes == ["dry", "rainy", "snowy"]' state/web/index.json > /dev/null; then
+          if ! jq -e '.design == "linear-forest-v1" and .weather_classes == ["dry", "rainy", "snowy"]' state/web/index.json > /dev/null; then
+            gh release download "$tag" --pattern 'evaluation.zip' --dir "$RUNNER_TEMP"
+            printf '%s  %s\n' "$(jq -er .evaluation_sha256 .github/model.json)" "$RUNNER_TEMP/evaluation.zip" | sha256sum -c -
             unzip -q "$RUNNER_TEMP/evaluation.zip" 'input/processed/features.csv' 'input/processed/actuals.csv'
-            python -m cmi_weather.publish --bootstrap
+            python -m web.publish --bootstrap
           fi
       - name: Refresh observations and predictions
         run: |
-          python -m cmi_weather.data --recent
-          python -m cmi_weather.publish
-          python -S app.py
+          python preprocess.py --recent
+          python -m web.publish
+          python -S -m web.app
       - name: Commit forecast records to the data branch
         working-directory: state
         run: |
           cp -r ../output/predictions/web/. web/
-          cp -r ../output/figures/. figures/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web figures
+          git add web
           if ! git diff --cached --quiet; then
             git commit -m "Refresh station observations and preserve issued forecasts"
             git push origin HEAD:weather-data
