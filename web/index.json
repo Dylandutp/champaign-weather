@@ -6,143 +6,9 @@
     "rainy",
     "snowy"
   ],
-  "updated_at": "2026-12-12T16:48:21.081982+00:00",
-  "comparison_metrics": {
-    "model_version": "cmi-f-3552f7cbb4da10b8",
-    "lead_days": 1,
-    "start_date": "2026-01-01",
-    "end_date": "2026-11-29",
-    "candidate_days": 333,
-    "temperature_days": 321,
-    "weather_days": 306,
-    "weather_labels": [
-      "dry",
-      "rainy",
-      "snowy"
-    ],
-    "temperature_unit": "F",
-    "operational_mae_goal_f": 5.0,
-    "baseline": {
-      "temperature_model": "linear_regression",
-      "weather_model": "logistic_regression",
-      "mae_f": 3.7179365559886066,
-      "rmse_f": 5.1998675508277135,
-      "macro_f1": 0.5892513116619936,
-      "accuracy": 0.6176470588235294,
-      "classes": [
-        {
-          "weather": "dry",
-          "precision": 0.781021897810219,
-          "recall": 0.5661375661375662,
-          "f1": 0.6564417177914111,
-          "f2": 0.5991041433370662,
-          "support": 189
-        },
-        {
-          "weather": "rainy",
-          "precision": 0.5241935483870968,
-          "recall": 0.6701030927835051,
-          "f1": 0.588235294117647,
-          "f2": 0.634765625,
-          "support": 97
-        },
-        {
-          "weather": "snowy",
-          "precision": 0.37777777777777777,
-          "recall": 0.85,
-          "f1": 0.523076923076923,
-          "f2": 0.6799999999999999,
-          "support": 20
-        }
-      ],
-      "confusion_labels": [
-        "dry",
-        "rainy",
-        "snowy"
-      ],
-      "confusion_matrix": [
-        [
-          107,
-          57,
-          25
-        ],
-        [
-          29,
-          65,
-          3
-        ],
-        [
-          1,
-          2,
-          17
-        ]
-      ]
-    },
-    "advanced": {
-      "temperature_model": "random_forest_regression",
-      "weather_model": "random_forest_classifier",
-      "mae_f": 3.7684853693577463,
-      "rmse_f": 5.267904141170702,
-      "macro_f1": 0.584533220153147,
-      "accuracy": 0.673202614379085,
-      "classes": [
-        {
-          "weather": "dry",
-          "precision": 0.7570621468926554,
-          "recall": 0.708994708994709,
-          "f1": 0.73224043715847,
-          "f2": 0.7181136120042871,
-          "support": 189
-        },
-        {
-          "weather": "rainy",
-          "precision": 0.5871559633027523,
-          "recall": 0.6597938144329897,
-          "f1": 0.6213592233009709,
-          "f2": 0.6438631790744467,
-          "support": 97
-        },
-        {
-          "weather": "snowy",
-          "precision": 0.4,
-          "recall": 0.4,
-          "f1": 0.4000000000000001,
-          "f2": 0.4,
-          "support": 20
-        }
-      ],
-      "confusion_labels": [
-        "dry",
-        "rainy",
-        "snowy"
-      ],
-      "confusion_matrix": [
-        [
-          134,
-          43,
-          12
-        ],
-        [
-          33,
-          64,
-          0
-        ],
-        [
-          10,
-          2,
-          8
-        ]
-      ]
-    },
-    "proposal_temperature_target": {
-      "threshold_f": 5.0,
-      "operator": "<",
-      "met_by_family": {
-        "baseline": true,
-        "advanced": true
-      }
-    }
-  },
+  "design": "linear-forest-v1",
+  "updated_at": "2026-12-12T18:06:00.149287+00:00",
+  "validation_selected": "RR",
   "latest_complete_date": "2026-12-11",
   "months": [
     "2026-01",
@@ -228,7 +94,8 @@
             "rainy": 0.5851939175456017,
             "snowy": 0.05769450042922679
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -300,7 +167,8 @@
             "rainy": 0.5297282885945788,
             "snowy": 0.11676470653981433
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -372,7 +240,8 @@
             "rainy": 0.4885457756134654,
             "snowy": 0.03518362070727507
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -444,7 +313,8 @@
             "rainy": 0.4791780938329174,
             "snowy": 0.19173734232928352
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -484,11 +354,11 @@
         }
       ],
       "actual": {
-        "temp_f": 35.75,
-        "weather": "dry",
-        "temp_reason": "ok",
-        "weather_reason": "dry_clear",
-        "hours": 24,
+        "temp_f": null,
+        "weather": null,
+        "temp_reason": "day_in_progress",
+        "weather_reason": "day_in_progress",
+        "hours": 14,
         "expected_hours": 24
       },
       "comparison": {
@@ -516,7 +386,8 @@
             "rainy": 0.1210110303097718,
             "snowy": 0.1048259796747444
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -588,7 +459,8 @@
             "rainy": 0.1623158189828901,
             "snowy": 0.1440510500776858
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -660,7 +532,8 @@
             "rainy": 0.1734529750736169,
             "snowy": 0.2123476294666915
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -732,7 +605,8 @@
             "rainy": 0.1574186248904907,
             "snowy": 0.43429516736887225
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
@@ -797,7 +671,8 @@
             "rainy": 0.3542825109979396,
             "snowy": 0.18586727331869124
           }
-        }
+        },
+        "design": "linear-forest-v1"
       }
     },
     {
