@@ -10,14 +10,14 @@ import {
   pairCodes,
   shiftDate,
   weatherNames,
-} from "./weather-domain.mjs?v=dry-rainy-snowy-pairs-v4";
+} from "./weather-domain.mjs?v=dry-rainy-snowy-pairs-v5";
 
 const getElement = (id) => document.getElementById(id),
   picker = getElement("pick-date"),
   slider = getElement("unit-slider");
 const modelInputs = document.querySelectorAll(".models input");
 const months = new Map();
-const version = "dry-rainy-snowy-pairs-v4";
+const version = "dry-rainy-snowy-pairs-v5";
 const grouped = "Sunny and cloudy grouped as dry.";
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="./static/icons.svg#${name}"/></svg>`;
 
@@ -324,21 +324,36 @@ async function refreshArchive() {
 
 function setUnit(next) {
   unit = next;
-  slider.value = unit === "F" ? 0 : 1;
-  slider.setAttribute("aria-valuetext", unit === "F" ? "Fahrenheit" : "Celsius");
+  slider.setAttribute("aria-checked", unit === "C");
   for (const el of document.querySelectorAll("[data-temperature-unit]"))
     el.textContent = "°" + unit;
-  for (const el of document.querySelectorAll("[data-unit-choice]"))
-    el.setAttribute("aria-pressed", el.dataset.unitChoice === unit);
   try {
     localStorage.setItem("weather-temperature-unit", unit);
   } catch {}
   if (manifest || feedNote) renderPage();
 }
 
-slider.oninput = () => setUnit(slider.value === "0" ? "F" : "C");
-for (const button of document.querySelectorAll("[data-unit-choice]"))
-  button.onclick = () => setUnit(button.dataset.unitChoice);
+let startX, dragged = false;
+slider.onpointerdown = (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  startX = event.clientX;
+  dragged = false;
+  slider.setPointerCapture(event.pointerId);
+};
+slider.onpointerup = (event) => {
+  if (!event.isPrimary || !slider.hasPointerCapture(event.pointerId)) return;
+  const distance = event.clientX - startX;
+  dragged = Math.abs(distance) >= 8;
+  if (dragged) setUnit(distance > 0 ? "C" : "F");
+};
+slider.onclick = (event) => {
+  if (!dragged || event.detail === 0) setUnit(unit === "F" ? "C" : "F");
+};
+slider.onkeydown = (event) => {
+  if (event.key === "ArrowLeft") setUnit("F");
+  if (event.key === "ArrowRight") setUnit("C");
+};
+
 picker.onchange = loadDate;
 for (const input of modelInputs)
   input.onchange = () => {

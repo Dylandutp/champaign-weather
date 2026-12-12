@@ -19,11 +19,11 @@
         <svg class="icon" aria-hidden="true"><use href="./static/icons.svg#clock"/></svg>
         <time id="local-time" aria-label="Champaign time"></time>
       </div>
-      <div class="units" role="group" aria-label="Temperature units">
-        <button data-unit-choice="F" aria-label="Fahrenheit" aria-pressed="true">°F</button>
-        <input type="range" id="unit-slider" min="0" max="1" value="0" aria-label="Temperature unit" aria-valuetext="Fahrenheit" />
-        <button data-unit-choice="C" aria-label="Celsius" aria-pressed="false">°C</button>
-      </div>
+      <button type="button" class="units" id="unit-slider" role="switch" aria-label="Use Celsius" aria-checked="false">
+        <span>°F</span>
+        <span class="unit-track"></span>
+        <span>°C</span>
+      </button>
     </header>
 
     <main>

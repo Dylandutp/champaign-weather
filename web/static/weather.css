@@ -77,22 +77,22 @@ h1 { gap: 12px; margin-right: auto; }
 }
 
 .units {
+  --travel: 16px;
   padding: 2px 5px;
+  min-height: 44px;
   border-radius: 40px;
-}
-
-.units button {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
   color: var(--muted);
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
   font-size: 15px;
   font-weight: 600;
 }
 
-.units [aria-pressed="true"] { color: var(--blue); font-weight: 750; }
-.units input {
-  appearance: none;
+.units span { width: 35px; }
+.units[aria-checked="false"] span:first-child,
+.units[aria-checked="true"] span:last-child { color: var(--blue); font-weight: 750; }
+
+.units .unit-track {
   width: 38px;
   height: 22px;
   border-radius: 14px;
@@ -100,20 +100,19 @@ h1 { gap: 12px; margin-right: auto; }
   padding: 3px;
 }
 
-.units input::-webkit-slider-thumb {
-  appearance: none;
-  width: 16px;
-  height: 16px;
+.unit-track::before {
+  content: "";
+  display: block;
+  height: 100%;
+  aspect-ratio: 1;
   background: white;
   border-radius: 50%;
 }
 
-.units input::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: none;
-  background: white;
+.units[aria-checked="true"] .unit-track::before { transform: translateX(var(--travel)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .unit-track::before { transition: transform .15s ease; }
 }
 
 .tomorrow {
@@ -395,10 +394,9 @@ footer .icon { width: 15px; height: 15px; }
   h1 { font-size: clamp(17px, 4.8vw, 22px); gap: 6px; }
   .logo { width: 32px; height: 31px; }
   .clock { display: none; }
-  .units { padding: 1px; }
-  .units button { width: 31px; font-size: 14px; }
-  .units input { width: 32px; height: 20px; }
-  .units input::-webkit-slider-thumb { width: 14px; height: 14px; }
+  .units { --travel: 12px; padding: 1px; font-size: 14px; }
+  .units span { width: 31px; }
+  .units .unit-track { width: 32px; height: 20px; }
   .tomorrow { border-radius: 20px; padding: 21px 5% 0; }
   .hero-content { width: 100%; }
   .title-row { gap: 5px; }
@@ -455,7 +453,7 @@ footer .icon { width: 15px; height: 15px; }
 }
 
 @media (max-width: 375px) {
-  .units button { width: 27px; }
+  .units span { width: 27px; }
   .prob { font-size: 11px; }
   .prob .icon { width: 15px; }
   .probs { gap: 8px; }
