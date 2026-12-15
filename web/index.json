@@ -7,9 +7,9 @@
     "snowy"
   ],
   "design": "linear-forest-v1",
-  "updated_at": "2026-12-14T17:13:25.837673+00:00",
+  "updated_at": "2026-12-15T10:00:32.721877+00:00",
   "validation_selected": "RR",
-  "latest_complete_date": "2026-12-13",
+  "latest_complete_date": "2026-12-14",
   "months": [
     "2026-01",
     "2026-02",
@@ -25,79 +25,6 @@
     "2026-12"
   ],
   "forecasts": [
-    {
-      "target_date": "2026-12-06",
-      "forecasts": [
-        {
-          "temperature_f": 50.2246,
-          "weather": "rainy",
-          "probabilities": {
-            "dry": 0.47627060367925966,
-            "rainy": 0.4885457756134654,
-            "snowy": 0.03518362070727507
-          },
-          "lead_days": 1,
-          "model_version": "cmi-f-3552f7cbb4da10b8",
-          "issue_time": "2026-12-05T20:00:00-06:00",
-          "observation_cutoff": "2026-12-05T19:45:00-06:00",
-          "last_observation_utc": "2026-12-06T00:53:00Z",
-          "published_at": null,
-          "kind": "backtest"
-        },
-        {
-          "temperature_f": 38.7279,
-          "weather": "dry",
-          "probabilities": {
-            "dry": 0.46314159464933896,
-            "rainy": 0.3606393779001247,
-            "snowy": 0.17621902745053622
-          },
-          "lead_days": 2,
-          "model_version": "cmi-f-3552f7cbb4da10b8",
-          "issue_time": "2026-12-04T20:00:00-06:00",
-          "observation_cutoff": "2026-12-04T19:45:00-06:00",
-          "last_observation_utc": "2026-12-05T00:53:00Z",
-          "published_at": null,
-          "kind": "backtest"
-        }
-      ],
-      "actual": {
-        "temp_f": 51.0417,
-        "weather": "rainy",
-        "temp_reason": "ok",
-        "weather_reason": "observed_rain",
-        "hours": 24,
-        "expected_hours": 24
-      },
-      "comparison": {
-        "lead_days": 1,
-        "model_version": "cmi-f-3552f7cbb4da10b8",
-        "issue_time": "2026-12-05T20:00:00-06:00",
-        "observation_cutoff": "2026-12-05T19:45:00-06:00",
-        "last_observation_utc": "2026-12-06T00:53:00Z",
-        "published_at": null,
-        "kind": "backtest",
-        "baseline": {
-          "temperature_f": 43.319,
-          "weather": "rainy",
-          "probabilities": {
-            "dry": 0.34692793022519425,
-            "rainy": 0.4695876823721002,
-            "snowy": 0.18348438740270545
-          }
-        },
-        "advanced": {
-          "temperature_f": 50.2246,
-          "weather": "rainy",
-          "probabilities": {
-            "dry": 0.47627060367925955,
-            "rainy": 0.4885457756134654,
-            "snowy": 0.03518362070727507
-          }
-        },
-        "design": "linear-forest-v1"
-      }
-    },
     {
       "target_date": "2026-12-07",
       "forecasts": [
@@ -645,7 +572,14 @@
           "kind": "live"
         }
       ],
-      "actual": null,
+      "actual": {
+        "temp_f": 33.25,
+        "weather": "snowy",
+        "temp_reason": "ok",
+        "weather_reason": "observed_snow",
+        "hours": 24,
+        "expected_hours": 24
+      },
       "comparison": {
         "lead_days": 1,
         "model_version": "cmi-f-3552f7cbb4da10b8",
@@ -693,6 +627,72 @@
           "last_observation_utc": "2026-12-14T00:53:00Z",
           "published_at": "2026-12-14T03:45:24.576447+00:00",
           "kind": "live"
+        },
+        {
+          "temperature_f": 28.7705,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.2793537209211772,
+            "rainy": 0.0701449916696725,
+            "snowy": 0.6505012874091501
+          },
+          "lead_days": 1,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-14T20:00:00-06:00",
+          "observation_cutoff": "2026-12-14T19:45:00-06:00",
+          "last_observation_utc": "2026-12-15T00:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": null,
+      "comparison": {
+        "lead_days": 1,
+        "model_version": "cmi-f-3552f7cbb4da10b8",
+        "issue_time": "2026-12-14T20:00:00-06:00",
+        "observation_cutoff": "2026-12-14T19:45:00-06:00",
+        "last_observation_utc": "2026-12-15T00:53:00Z",
+        "published_at": null,
+        "kind": "backtest",
+        "design": "linear-forest-v1",
+        "baseline": {
+          "temperature_f": 25.313,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.06369179635722544,
+            "rainy": 0.019456821679194998,
+            "snowy": 0.9168513819635796
+          }
+        },
+        "advanced": {
+          "temperature_f": 28.7705,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.2793537209211772,
+            "rainy": 0.0701449916696725,
+            "snowy": 0.6505012874091503
+          }
+        }
+      }
+    },
+    {
+      "target_date": "2026-12-16",
+      "forecasts": [
+        {
+          "temperature_f": 30.7012,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.35931180676197355,
+            "rainy": 0.09481712113455426,
+            "snowy": 0.5458710721034724
+          },
+          "lead_days": 2,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-14T20:00:00-06:00",
+          "observation_cutoff": "2026-12-14T19:45:00-06:00",
+          "last_observation_utc": "2026-12-15T00:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
         }
       ],
       "actual": null
