@@ -1131,7 +1131,14 @@
           "kind": "live"
         }
       ],
-      "actual": null,
+      "actual": {
+        "temp_f": null,
+        "weather": null,
+        "temp_reason": "insufficient_hourly_temperature",
+        "weather_reason": "unresolved_precipitation",
+        "hours": 15,
+        "expected_hours": 24
+      },
       "comparison": {
         "lead_days": 1,
         "model_version": "cmi-f-3552f7cbb4da10b8",
