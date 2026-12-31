@@ -1,0 +1,26 @@
+{
+  "days": {
+    "2027-01-01": {
+      "target_date": "2027-01-01",
+      "forecasts": [
+        {
+          "temperature_f": 35.7707,
+          "weather": "dry",
+          "probabilities": {
+            "dry": 0.5049740866482737,
+            "rainy": 0.2380079877819627,
+            "snowy": 0.2570179255697635
+          },
+          "lead_days": 2,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-30T20:00:00-06:00",
+          "observation_cutoff": "2026-12-30T19:45:00-06:00",
+          "last_observation_utc": "2026-12-31T00:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": null
+    }
+  }
+}

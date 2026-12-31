@@ -2093,7 +2093,14 @@
           "kind": "backtest"
         }
       ],
-      "actual": null,
+      "actual": {
+        "temp_f": 28.0,
+        "weather": "dry",
+        "temp_reason": "ok",
+        "weather_reason": "dry_clear",
+        "hours": 24,
+        "expected_hours": 24
+      },
       "comparison": {
         "lead_days": 1,
         "model_version": "cmi-f-3552f7cbb4da10b8",
@@ -2141,9 +2148,53 @@
           "last_observation_utc": "2026-12-30T00:53:00Z",
           "published_at": null,
           "kind": "backtest"
+        },
+        {
+          "temperature_f": 35.0923,
+          "weather": "dry",
+          "probabilities": {
+            "dry": 0.7536480467312845,
+            "rainy": 0.14942640099917087,
+            "snowy": 0.09692555226954502
+          },
+          "lead_days": 1,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-30T20:00:00-06:00",
+          "observation_cutoff": "2026-12-30T19:45:00-06:00",
+          "last_observation_utc": "2026-12-31T00:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
         }
       ],
-      "actual": null
+      "actual": null,
+      "comparison": {
+        "lead_days": 1,
+        "model_version": "cmi-f-3552f7cbb4da10b8",
+        "issue_time": "2026-12-30T20:00:00-06:00",
+        "observation_cutoff": "2026-12-30T19:45:00-06:00",
+        "last_observation_utc": "2026-12-31T00:53:00Z",
+        "published_at": null,
+        "kind": "backtest",
+        "design": "linear-forest-v1",
+        "baseline": {
+          "temperature_f": 33.4732,
+          "weather": "dry",
+          "probabilities": {
+            "dry": 0.5402934089379506,
+            "rainy": 0.20293696648454157,
+            "snowy": 0.25676962457750785
+          }
+        },
+        "advanced": {
+          "temperature_f": 35.0923,
+          "weather": "dry",
+          "probabilities": {
+            "dry": 0.7536480467312845,
+            "rainy": 0.14942640099917084,
+            "snowy": 0.096925552269545
+          }
+        }
+      }
     }
   }
 }
