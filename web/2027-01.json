@@ -18,6 +18,72 @@
           "last_observation_utc": "2026-12-31T00:53:00Z",
           "published_at": null,
           "kind": "backtest"
+        },
+        {
+          "temperature_f": 37.0903,
+          "weather": "rainy",
+          "probabilities": {
+            "dry": 0.3774899718173834,
+            "rainy": 0.4134132303721492,
+            "snowy": 0.20909679781046753
+          },
+          "lead_days": 1,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-31T20:00:00-06:00",
+          "observation_cutoff": "2026-12-31T19:45:00-06:00",
+          "last_observation_utc": "2027-01-01T00:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
+        }
+      ],
+      "actual": null,
+      "comparison": {
+        "lead_days": 1,
+        "model_version": "cmi-f-3552f7cbb4da10b8",
+        "issue_time": "2026-12-31T20:00:00-06:00",
+        "observation_cutoff": "2026-12-31T19:45:00-06:00",
+        "last_observation_utc": "2027-01-01T00:53:00Z",
+        "published_at": null,
+        "kind": "backtest",
+        "design": "linear-forest-v1",
+        "baseline": {
+          "temperature_f": 33.8712,
+          "weather": "dry",
+          "probabilities": {
+            "dry": 0.447066466414601,
+            "rainy": 0.33171776908614187,
+            "snowy": 0.22121576449925714
+          }
+        },
+        "advanced": {
+          "temperature_f": 37.0903,
+          "weather": "rainy",
+          "probabilities": {
+            "dry": 0.3774899718173835,
+            "rainy": 0.4134132303721491,
+            "snowy": 0.20909679781046753
+          }
+        }
+      }
+    },
+    "2027-01-02": {
+      "target_date": "2027-01-02",
+      "forecasts": [
+        {
+          "temperature_f": 35.2777,
+          "weather": "snowy",
+          "probabilities": {
+            "dry": 0.3158534890340326,
+            "rainy": 0.2981320391482147,
+            "snowy": 0.3860144718177526
+          },
+          "lead_days": 2,
+          "model_version": "cmi-f-3552f7cbb4da10b8",
+          "issue_time": "2026-12-31T20:00:00-06:00",
+          "observation_cutoff": "2026-12-31T19:45:00-06:00",
+          "last_observation_utc": "2027-01-01T00:53:00Z",
+          "published_at": null,
+          "kind": "backtest"
         }
       ],
       "actual": null
